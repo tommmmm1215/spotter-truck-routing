@@ -168,7 +168,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
               inputMode="numeric"
               min={0}
               max={200000}
-              step={500}
+              step="any"
               className="field num pr-10"
               value={load}
               onChange={(e) => setLoad(e.target.value)}
