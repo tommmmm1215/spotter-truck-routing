@@ -3,7 +3,7 @@ import { HEAT_GRADIENTS, PALETTE } from '../../lib/palette';
 import type { Metric, Theme } from '../../types';
 
 // Every app-owned source/layer id starts with this prefix so theme switches can carry them over.
-export const PREFIX = 'sr-';
+const PREFIX = 'sr-';
 export const SRC = {
   heat: 'sr-heat',
   routes: 'sr-routes',
@@ -18,7 +18,7 @@ export const LYR = {
   cpNoTravel: 'sr-cp-notravel',
   focusRing: 'sr-focus-ring',
 } as const;
-export const NO_TRAVEL_ICON = 'sr-prohibited';
+const NO_TRAVEL_ICON = 'sr-prohibited';
 
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
@@ -30,7 +30,7 @@ const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: 
  * weight, and the colour ramp can be indexed by score directly.
  */
 const RADIUS_TO_SPACING = 1.8;
-export const HEAT_INTENSITY = 1 / (0.3216 * RADIUS_TO_SPACING ** 2);
+const HEAT_INTENSITY = 1 / (0.3216 * RADIUS_TO_SPACING ** 2);
 
 /** heatmap-radius expression that tracks the grid spacing (miles) at every zoom. */
 export function heatRadius(spacingMiles: number, latitude: number): ExpressionSpecification {

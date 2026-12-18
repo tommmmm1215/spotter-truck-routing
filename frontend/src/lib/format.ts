@@ -12,7 +12,7 @@ export function fmtDuration(seconds: number): string {
 
 export const fmtOffset = (hours: number) => `+${hours % 1 === 0 ? hours.toFixed(0) : hours.toFixed(1)}h`;
 
-export const LOCAL_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const LOCAL_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 const localFmt = new Intl.DateTimeFormat('en-US', {
   weekday: 'short',

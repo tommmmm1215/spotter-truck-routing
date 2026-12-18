@@ -80,6 +80,8 @@ export default function MapView(props: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const loaded = useRef(false);
+  // Map callbacks and the effects below read props through this ref, so each effect lists only
+  // the props that should trigger it (MapLibre handlers are registered once, at creation).
   const latest = useRef(props);
   latest.current = props;
   const hoverPopup = useRef<maplibregl.Popup | null>(null);
@@ -168,7 +170,6 @@ export default function MapView(props: Props) {
       mapRef.current = null;
       loaded.current = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // --------------------------------------------------------------- data syncing
@@ -343,22 +344,19 @@ export default function MapView(props: Props) {
     syncHeatStatic();
     updateForHour();
     if (analysis) fitAll();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [analysis]);
 
   useEffect(() => {
     syncRoutes();
     updateForHour();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedRouteId, layers.alternatives, layers.checkpoints]);
 
   useEffect(() => {
     syncHeatStatic();
     updateForHour();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [metric, layers.heatmap]);
 
-  useEffect(syncFocus, [highlight]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(syncFocus, [highlight]);
 
   useEffect(() => {
     if (!focus) return;
@@ -367,7 +365,6 @@ export default function MapView(props: Props) {
     if (!cp || !map) return;
     map.flyTo({ center: [cp.lon, cp.lat], zoom: Math.max(map.getZoom(), 8), duration: 900, padding: insets });
     map.once('moveend', () => openPinned(focus.routeId, focus.index));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus]);
 
   // Theme: swap only the basemap; app sources, layers and camera are preserved.
@@ -387,7 +384,6 @@ export default function MapView(props: Props) {
     if (appliedTheme.current === theme) return;
     appliedTheme.current = theme;
     if (loaded.current) swapBasemap(theme);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theme]);
 
   return (

@@ -1,11 +1,11 @@
 import { ArrowLeft, ArrowRight, ArrowUpDown, Info, Loader2 } from 'lucide-react';
 import { memo, useState, type FormEvent } from 'react';
 import { localInputToIso, localTzLabel, toLocalInput } from '../../lib/format';
-import type { AnalyzeRequest } from '../../types';
+import type { AnalyzeRequest, Place } from '../../types';
 import Segmented from '../ui/Segmented';
 import PlaceInput, { type PlaceValue } from './PlaceInput';
 
-const PRESETS: { label: string; origin: PlaceValue['place']; destination: PlaceValue['place'] }[] = [
+const PRESETS: { label: string; origin: Place; destination: Place }[] = [
   {
     label: 'CHI → DEN',
     origin: { label: 'Chicago, Illinois, US', lat: 41.8781, lon: -87.6298 },
@@ -51,8 +51,8 @@ interface Props {
 }
 
 function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
-  const [origin, setOrigin] = useState<PlaceValue>({ text: PRESETS[0].origin!.label, place: PRESETS[0].origin });
-  const [destination, setDestination] = useState<PlaceValue>({ text: PRESETS[0].destination!.label, place: PRESETS[0].destination });
+  const [origin, setOrigin] = useState<PlaceValue>({ text: PRESETS[0].origin.label, place: PRESETS[0].origin });
+  const [destination, setDestination] = useState<PlaceValue>({ text: PRESETS[0].destination.label, place: PRESETS[0].destination });
   const [departure, setDeparture] = useState(nextHour);
   const [load, setLoad] = useState('32000');
   const [interval, setCheckpointInterval] = useState<10 | 25 | 50>(25);
@@ -117,8 +117,8 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
               key={p.label}
               type="button"
               onClick={() => {
-                setOrigin({ text: p.origin!.label, place: p.origin });
-                setDestination({ text: p.destination!.label, place: p.destination });
+                setOrigin({ text: p.origin.label, place: p.origin });
+                setDestination({ text: p.destination.label, place: p.destination });
               }}
               className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-ink-2 transition hover:border-coral hover:text-coral"
             >
