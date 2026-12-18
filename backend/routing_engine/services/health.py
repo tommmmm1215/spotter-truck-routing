@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
@@ -15,6 +15,7 @@ from .http import UpstreamError, get_json
 
 CACHE_KEY = "health:v2"
 CACHE_TTL = 30
+DEADLINE_S = 8.0
 
 
 def _osrm() -> None:
@@ -55,8 +56,16 @@ def _run(check: Callable[[], Optional[str]]) -> dict:
 def check_all(use_cache: bool = True) -> dict:
     if use_cache and (cached := cache.get(CACHE_KEY)):
         return cached
-    with ThreadPoolExecutor(max_workers=len(CHECKS)) as pool:
-        results = dict(zip(CHECKS, pool.map(_run, CHECKS.values())))
+    # A hard deadline: a service that trickles bytes can outlive its socket timeouts,
+    # and the status pill must not hang on it.
+    pool = ThreadPoolExecutor(max_workers=len(CHECKS))
+    futures = {name: pool.submit(_run, check) for name, check in CHECKS.items()}
+    wait(futures.values(), timeout=DEADLINE_S)
+    pool.shutdown(wait=False, cancel_futures=True)
+    results = {
+        name: f.result() if f.done() else {"status": "down", "latency_ms": round(DEADLINE_S * 1000), "detail": f"No answer within {DEADLINE_S:.0f} s"}
+        for name, f in futures.items()
+    }
     up = sum(r["status"] == "ok" for r in results.values())
     overall = "ok" if up == len(results) else "down" if up == 0 else "degraded"
     payload = {

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 from typing import Any, Optional
 
 import requests
@@ -78,6 +79,7 @@ def get_json(
     With `allow_client_errors`, 4xx JSON bodies are returned to the caller
     (OSRM reports "NoRoute" as a 400 that callers want to turn into a 422).
     """
+    started = time.perf_counter()
     try:
         resp = session().get(url, params=params, timeout=(4.0, timeout))
     except requests.Timeout as exc:
@@ -87,6 +89,9 @@ def get_json(
         logger.warning("%s unreachable: %s", service, exc)
         raise UpstreamUnavailable(service, f"{service} is unreachable") from exc
 
+    elapsed = time.perf_counter() - started
+    if elapsed > 3:
+        logger.info("%s answered HTTP %s in %.1f s", service, resp.status_code, elapsed)
     if resp.status_code == 429:
         raise UpstreamUnavailable(service, f"{service} rate limit reached, retry in a minute")
     if resp.status_code >= 500:

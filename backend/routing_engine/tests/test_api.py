@@ -233,6 +233,23 @@ def test_health_reports_each_service(client, monkeypatch):
     assert set(data["services"]) == {"osrm", "open_meteo", "geocoding"}
 
 
+def test_health_answers_even_when_a_service_hangs(client, monkeypatch):
+    import threading
+
+    from routing_engine.services import health
+
+    release = threading.Event()
+    monkeypatch.setattr(health, "DEADLINE_S", 0.2)
+    monkeypatch.setattr(health, "CHECKS", {"osrm": lambda: release.wait(5) and None, "open_meteo": lambda: None, "geocoding": lambda: None})
+    try:
+        data = client.get("/api/health/", {"fresh": "1"}).json()
+    finally:
+        release.set()
+    assert data["status"] == "degraded"
+    assert data["services"]["osrm"]["status"] == "down"
+    assert data["services"]["open_meteo"]["status"] == "ok"
+
+
 def test_highway_segments_skip_short_streets_and_keep_driving_order():
     step = lambda ref, name, meters: {"ref": ref, "name": name, "distance": meters}
     route = {
