@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import logging
+import sys
+import threading
 import time
+import traceback
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from typing import Callable, Optional
@@ -12,6 +16,8 @@ from django.core.cache import cache
 
 from .geocoding import PHOTON_DOWN_KEY, PHOTON_DOWN_TTL
 from .http import UpstreamError, get_json
+
+logger = logging.getLogger(__name__)
 
 CACHE_KEY = "health:v2"
 CACHE_TTL = 30
@@ -44,7 +50,8 @@ def _geocoding() -> Optional[str]:
 CHECKS: dict[str, Callable[[], Optional[str]]] = {"osrm": _osrm, "open_meteo": _open_meteo, "geocoding": _geocoding}
 
 
-def _run(check: Callable[[], Optional[str]]) -> dict:
+def _run(check: Callable[[], Optional[str]], threads: dict, name: str) -> dict:
+    threads[name] = threading.get_ident()
     started = time.perf_counter()
     try:
         status, detail = "ok", check()
@@ -59,8 +66,14 @@ def check_all(use_cache: bool = True) -> dict:
     # A hard deadline: a service that trickles bytes can outlive its socket timeouts,
     # and the status pill must not hang on it.
     pool = ThreadPoolExecutor(max_workers=len(CHECKS))
-    futures = {name: pool.submit(_run, check) for name, check in CHECKS.items()}
+    threads: dict[str, int] = {}
+    futures = {name: pool.submit(_run, check, threads, name) for name, check in CHECKS.items()}
     wait(futures.values(), timeout=DEADLINE_S)
+    frames = sys._current_frames()
+    for name, f in futures.items():
+        if not f.done() and threads.get(name) in frames:
+            # Where a stuck check is waiting (DNS, TLS, socket read) is the useful diagnostic.
+            logger.warning("health check %s stuck after %.0f s at:\n%s", name, DEADLINE_S, "".join(traceback.format_stack(frames[threads[name]])[-6:]))
     pool.shutdown(wait=False, cancel_futures=True)
     results = {
         name: f.result() if f.done() else {"status": "down", "latency_ms": round(DEADLINE_S * 1000), "detail": f"No answer within {DEADLINE_S:.0f} s"}

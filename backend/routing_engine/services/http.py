@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import logging
+import socket
 import threading
 import time
 from typing import Any, Optional
@@ -10,6 +12,7 @@ from typing import Any, Optional
 import requests
 from django.conf import settings
 from requests.adapters import HTTPAdapter
+from urllib3.util import connection as urllib3_connection
 from rest_framework import status
 from rest_framework.exceptions import APIException
 from urllib3.util.retry import Retry
@@ -19,10 +22,17 @@ logger = logging.getLogger(__name__)
 _local = threading.local()
 
 
+def _ipv4_only() -> int:
+    return socket.AF_INET
+
+
 def session() -> requests.Session:
     """One pooled session per thread (weather chunks are fetched concurrently)."""
     s: Optional[requests.Session] = getattr(_local, "session", None)
     if s is None:
+        if settings.OUTBOUND_IPV4_ONLY:
+            # Containers often resolve AAAA records without a working IPv6 route.
+            urllib3_connection.allowed_gai_family = _ipv4_only
         s = requests.Session()
         retry = Retry(
             total=2,
@@ -73,6 +83,7 @@ def get_json(
     params: Optional[dict] = None,
     timeout: float = 15.0,
     allow_client_errors: bool = False,
+    deadline: Optional[float] = None,
 ) -> Any:
     """GET a JSON document, translating every failure into an UpstreamError.
 
@@ -80,8 +91,17 @@ def get_json(
     (OSRM reports "NoRoute" as a 400 that callers want to turn into a 422).
     """
     started = time.perf_counter()
+    # `timeout` bounds each socket read; `deadline` bounds the whole download, so a server
+    # that trickles bytes cannot hold a request open forever.
+    limit = started + (deadline if deadline is not None else 2 * timeout)
     try:
-        resp = session().get(url, params=params, timeout=(4.0, timeout))
+        resp = session().get(url, params=params, timeout=(4.0, timeout), stream=True)
+        body = bytearray()
+        for chunk in resp.iter_content(chunk_size=64 * 1024):
+            body += chunk
+            if time.perf_counter() > limit:
+                resp.close()
+                raise requests.Timeout(f"body still downloading after {time.perf_counter() - started:.0f} s ({len(body)} bytes)")
     except requests.Timeout as exc:
         logger.warning("%s timed out: %s", service, exc)
         raise UpstreamTimeout(service, f"{service} did not respond in time") from exc
@@ -91,13 +111,13 @@ def get_json(
 
     elapsed = time.perf_counter() - started
     if elapsed > 3:
-        logger.info("%s answered HTTP %s in %.1f s", service, resp.status_code, elapsed)
+        logger.info("%s answered HTTP %s, %d bytes in %.1f s", service, resp.status_code, len(body), elapsed)
     if resp.status_code == 429:
         raise UpstreamUnavailable(service, f"{service} rate limit reached, retry in a minute")
     if resp.status_code >= 500:
         raise UpstreamError(service, f"{service} returned HTTP {resp.status_code}")
     try:
-        payload = resp.json()
+        payload = json.loads(body)
     except ValueError as exc:
         raise UpstreamError(service, f"{service} returned a non-JSON response") from exc
     if resp.status_code >= 400 and not allow_client_errors:
