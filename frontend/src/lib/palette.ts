@@ -6,19 +6,21 @@ import type { Metric, Theme, Tier } from '../types';
  */
 export const PALETTE = {
   light: {
-    route: ['#16A34A', '#0284C7', '#D97706'],
+    route: ['#1E5BB8', '#9A5A1E', '#C2307A'],
     tier: ['#059669', '#CA8A04', '#EA580C', '#DC2626', '#991B1B'],
     unavailable: '#9CA3AF',
     casing: '#FFFFFF',
-    halo: '#1C2026',
+    halo: '#17191C',
+    focus: '#17191C',
     basemap: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
   },
   dark: {
-    route: ['#22C55E', '#38BDF8', '#F59E0B'],
+    route: ['#5B8DEF', '#C07A3A', '#E0569A'],
     tier: ['#34D399', '#FACC15', '#FB923C', '#EF4444', '#F43F5E'],
     unavailable: '#64748B',
-    casing: '#11141A',
-    halo: '#F1F5F9',
+    casing: '#0F1113',
+    halo: '#F2EFE6',
+    focus: '#FFC21A',
     basemap: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
   },
 } as const satisfies Record<Theme, unknown>;

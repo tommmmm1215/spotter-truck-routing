@@ -168,7 +168,7 @@ export function installLayers(map: MapLibreMap, theme: Theme) {
       paint: {
         'circle-radius': 14,
         'circle-color': 'rgba(0,0,0,0)',
-        'circle-stroke-color': '#E85535',
+        'circle-stroke-color': p.focus,
         'circle-stroke-width': 3,
       },
     });
@@ -180,6 +180,7 @@ export function applyThemePaint(map: MapLibreMap, theme: Theme, metric: Metric) 
   const p = PALETTE[theme];
   map.setPaintProperty(LYR.routeCasing, 'line-color', p.casing);
   map.setPaintProperty(LYR.cpCircle, 'circle-stroke-color', p.casing);
+  map.setPaintProperty(LYR.focusRing, 'circle-stroke-color', p.focus);
   map.setPaintProperty(LYR.heat, 'heatmap-color', heatColor(theme, metric));
 }
 

@@ -97,10 +97,8 @@ export default function PlaceInput({ badge, label, value, onChange, placeholder,
       </div>
       <div className="relative">
         <span
-          className={`absolute left-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[11px] font-bold text-white ${
-            badge === 'A' ? 'bg-coral' : 'bg-ink'
-          }`}
-          style={badge === 'B' ? { color: 'var(--panel)' } : undefined}
+          className="absolute left-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-[4px] pt-0.5 text-[11px] font-black text-white"
+          style={{ background: badge === 'A' ? 'var(--sign)' : '#17191C', boxShadow: `inset 0 0 0 1.5px ${badge === 'A' ? 'var(--sign)' : '#17191C'}, inset 0 0 0 2.5px #fff` }}
         >
           {badge}
         </span>

@@ -4,6 +4,7 @@ import { localInputToIso, localTzLabel, toLocalInput } from '../../lib/format';
 import type { AnalyzeRequest, Place } from '../../types';
 import Segmented from '../ui/Segmented';
 import PlaceInput, { type PlaceValue } from './PlaceInput';
+import Sep from '../ui/Sep';
 
 const PRESETS: { label: string; origin: Place; destination: Place }[] = [
   {
@@ -77,9 +78,9 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
   return (
     <form onSubmit={submit} className="flex h-full flex-col">
       <div className="flex items-center justify-between px-4 pb-2 pt-4">
-        <h2 className="text-[15px] font-bold">Route Parameters</h2>
+        <h2 className="pt-0.5 text-[15px] font-black uppercase tracking-[0.05em]">Route Parameters</h2>
         {onBack && (
-          <button type="button" onClick={onBack} className="flex items-center gap-1 text-xs font-semibold text-ink-2 hover:text-coral-text">
+          <button type="button" onClick={onBack} className="flex items-center gap-1 text-xs font-bold text-ink-2 hover:text-ink hover:underline">
             <ArrowLeft size={12} /> Results
           </button>
         )}
@@ -101,7 +102,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
                   setOrigin(destination);
                   setDestination(origin);
                 }}
-                className="-my-1 flex h-6 w-6 items-center justify-center rounded-full border border-line text-ink-2 transition hover:text-ink"
+                className="-my-1 flex h-6 w-6 items-center justify-center rounded-[4px] border border-line text-ink-2 transition hover:border-ink hover:text-ink"
                 aria-label="Swap origin and destination"
                 title="Swap origin and destination"
               >
@@ -120,7 +121,8 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
                 setOrigin({ text: p.origin.label, place: p.origin });
                 setDestination({ text: p.destination.label, place: p.destination });
               }}
-              className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-ink-2 transition hover:border-coral hover:text-coral-text"
+              className="rounded-[4px] bg-sign px-2.5 pb-[3px] pt-[5px] text-[11px] font-extrabold uppercase tracking-[0.05em] text-white transition hover:bg-sign-deep"
+              style={{ boxShadow: 'inset 0 0 0 1.5px var(--sign), inset 0 0 0 2.5px rgba(255,255,255,0.9)' }}
             >
               {p.label}
             </button>
@@ -130,9 +132,9 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
         <div>
           <div className="flex items-baseline justify-between">
             <label className="label" htmlFor="departure">
-              Departure <span className="font-normal text-ink-3">· {localTzLabel(departure ? new Date(departure) : new Date())}</span>
+              Departure <span className="font-normal text-ink-3"><Sep />{localTzLabel(departure ? new Date(departure) : new Date())}</span>
             </label>
-            <button type="button" className="text-[11px] font-semibold text-coral-text hover:underline" onClick={() => setDeparture(toLocalInput(new Date()))}>
+            <button type="button" className="text-[11px] font-bold text-accent-text underline-offset-2 hover:underline" onClick={() => setDeparture(toLocalInput(new Date()))}>
               Now
             </button>
           </div>
@@ -150,8 +152,8 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
                   key={c.label}
                   type="button"
                   onClick={() => setLoad(String(c.value))}
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
-                    loadLb === c.value ? 'bg-coral text-white' : 'border border-line text-ink-2 hover:text-ink'
+                  className={`rounded-[3px] border-[1.5px] px-2 pb-px pt-[3px] text-[11px] font-extrabold uppercase transition ${
+                    loadLb === c.value ? 'border-ink bg-ink text-panel' : 'border-ink/70 bg-panel text-ink hover:border-ink'
                   }`}
                 >
                   {c.label}
@@ -175,10 +177,10 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink-3">lb</span>
           </div>
           <div
-            className={`mt-1.5 flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] leading-snug ${hint.active ? 'bg-coral-soft text-ink' : 'text-ink-3'}`}
+            className={`mt-1.5 flex items-center gap-1.5 rounded-[4px] px-2 pb-1 pt-1.5 text-[11px] font-semibold leading-snug ${hint.active ? 'bg-accent text-accent-ink' : 'text-ink-3'}`}
             aria-live="polite"
           >
-            <Info size={12} className={`shrink-0 ${hint.active ? 'text-coral-text' : ''}`} />
+            <Info size={12} className="shrink-0" />
             {loadValid ? hint.text : 'Enter a weight between 0 and 200,000 lb.'}
           </div>
         </div>
@@ -195,7 +197,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
         </div>
 
         {error && (
-          <div role="alert" className="rounded-xl border px-3 py-2 text-xs" style={{ borderColor: 'var(--tier-3)', color: 'var(--tier-3)' }}>
+          <div role="alert" className="rounded-md border-[1.5px] px-3 py-2 text-xs font-semibold" style={{ borderColor: 'var(--tier-3)', color: 'var(--tier-3-text)' }}>
             {error}
           </div>
         )}
@@ -205,7 +207,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-coral py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-coral-hover disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-md border-2 border-[#17191C] bg-accent pb-2 pt-2.5 text-sm font-black uppercase tracking-[0.06em] text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <>

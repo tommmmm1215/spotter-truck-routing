@@ -66,13 +66,13 @@ export default function HealthMenu({ health, error }: Props) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-2 transition hover:text-ink"
+        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/30 px-2.5 pt-0.5 text-xs font-bold text-white/90 transition hover:bg-white/10 hover:text-white"
       >
-        <span className="h-2 w-2 rounded-full" style={{ background: state ? DOT[state] : 'var(--tier-na)' }} />
+        <span className="h-2 w-2 rounded-full ring-2 ring-white/90" style={{ background: state ? DOT[state] : 'var(--tier-na)' }} />
         {text}
       </button>
       {open && (
-        <div className="panel absolute right-0 top-full z-30 mt-2 w-64 p-3">
+        <div className="panel absolute right-0 top-full z-30 mt-2 w-64 p-3 text-ink">
           <HealthDetails health={health} error={error} />
         </div>
       )}

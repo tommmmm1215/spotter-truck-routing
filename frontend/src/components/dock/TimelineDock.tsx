@@ -9,12 +9,13 @@ import Legend from './Legend';
 
 const TICKS = [0, 12, 24, 36, 48];
 /** Half the slider thumb width: the thumb centre travels from THUMB/2 to width − THUMB/2. */
-const INSET = 9;
+const INSET = 10;
 const at = (hour: number) => `calc(${INSET}px + (100% - ${INSET * 2}px) * ${hour / MAX_HOUR})`;
 
 /**
- * The slider track doubles as the selected truck's exposure: each checkpoint's tier is
- * painted from its ETA to the next one, so dragging the thumb reads like a trip timeline.
+ * The slider track is drawn as a road (asphalt, dashed yellow centre line). Its lower edge line
+ * carries the selected truck's exposure: each checkpoint's tier from its ETA to the next one,
+ * so dragging the thumb reads like driving the trip. A white bar across the road marks arrival.
  */
 function ExposureTrack({ route }: { route: RouteResult | undefined }) {
   const spans = useMemo(() => {
@@ -34,16 +35,15 @@ function ExposureTrack({ route }: { route: RouteResult | undefined }) {
   const arrival = route ? route.duration_seconds / 3600 : null;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-[8px] h-1.5" aria-hidden>
-      <div className="absolute inset-0 rounded-full bg-input" />
+    <div className="road pointer-events-none absolute inset-x-0 top-[4px] h-[14px] overflow-hidden rounded-[3px]" aria-hidden>
       {spans.map((s, i) => (
         <div
           key={i}
-          className="absolute inset-y-0"
+          className="absolute bottom-0 h-[3px]"
           style={{ left: at(s.from), width: `calc((100% - ${INSET * 2}px) * ${(s.to - s.from) / MAX_HOUR} + 1px)`, background: s.color }}
         />
       ))}
-      {arrival != null && arrival < MAX_HOUR && <div className="absolute -inset-y-1 w-0.5 rounded-full bg-ink-2" style={{ left: at(arrival) }} />}
+      {arrival != null && arrival < MAX_HOUR && <div className="absolute inset-y-0 w-[3px] bg-white" style={{ left: at(arrival) }} />}
     </div>
   );
 }
@@ -55,10 +55,10 @@ function HourReadout({ departure, route }: { departure: string; route: RouteResu
   return (
     <div className="num w-[132px] shrink-0 leading-tight">
       <div className="flex items-baseline gap-1.5">
-        <span className="text-base font-extrabold">{fmtOffset(Math.round(hour * 4) / 4)}</span>
-        {arrived && <span className="text-[11px] font-semibold text-ink-3">arrived</span>}
+        <span className="text-[19px] font-black uppercase">{fmtOffset(Math.round(hour * 4) / 4).toUpperCase()}</span>
+        {arrived && <span className="text-[10px] font-black uppercase tracking-[0.06em] text-ink-3">Arrived</span>}
       </div>
-      <div className="truncate text-[11px] text-ink-2">{fmtLocal(when)}</div>
+      <div className="truncate text-[11px] font-semibold text-ink-2">{fmtLocal(when)}</div>
     </div>
   );
 }
@@ -70,7 +70,7 @@ function Slider({ onSeek, route }: { onSeek: (hour: number) => void; route: Rout
       <ExposureTrack route={route} />
       <input
         type="range"
-        className="timeline timeline--clear relative w-full"
+        className="timeline relative w-full"
         min={0}
         max={MAX_HOUR}
         step={0.25}
@@ -79,10 +79,10 @@ function Slider({ onSeek, route }: { onSeek: (hour: number) => void; route: Rout
         aria-label="Forecast hour after departure"
         aria-valuetext={`plus ${hour.toFixed(1)} hours`}
       />
-      <div className="num relative h-3 text-[10px] text-ink-3">
+      <div className="num relative h-3 text-[10px] font-bold text-ink-3">
         {TICKS.map((t) => (
           <span key={t} className="absolute -translate-x-1/2" style={{ left: at(t) }}>
-            +{t}h
+            +{t}H
           </span>
         ))}
       </div>
@@ -112,15 +112,15 @@ function TimelineDock({ analysis, selectedRouteId, metric, onMetricChange, theme
       <button
         type="button"
         onClick={toggle}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-coral text-white shadow-sm transition hover:bg-coral-hover"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border-2 border-[#17191C] bg-accent text-accent-ink transition hover:bg-accent-hover"
         aria-label={playing ? 'Pause forecast' : 'Play forecast'}
       >
-        {playing ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
+        {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} className="ml-0.5" fill="currentColor" />}
       </button>
       <button
         type="button"
         onClick={() => seek(0)}
-        className="-ml-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-3 transition hover:bg-hover hover:text-ink"
+        className="-ml-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-2 transition hover:bg-hover hover:text-ink"
         aria-label="Back to departure"
         title="Back to +0h"
       >

@@ -1,12 +1,14 @@
 import { escapeHtml, fmtCoord, fmtDuration, fmtLocal, fmtMiles, fmtNum, fmtOffset, fmtUtc } from '../../lib/format';
+import { tierGlyphSvg } from '../../lib/glyph';
+import { PALETTE } from '../../lib/palette';
 import { HAZARD_LABELS, tierLabel } from '../../lib/risk';
 import type { Checkpoint, RouteResult, Tier } from '../../types';
 
-/** Tier label in its text colour with a dot in the base colour (CSS variables, so popups follow theme changes). */
+/** Tier label in its text colour after its sign-shape glyph (CSS variables, so popups follow theme changes). */
 function pill(tier: Tier | null) {
   const key = tier == null ? 'na' : tier;
-  return `<span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--tier-${key}-text)">
-    <span style="width:8px;height:8px;border-radius:999px;background:var(--tier-${key})"></span>${tierLabel(tier)}</span>`;
+  return `<span style="display:inline-flex;align-items:center;gap:5px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;font-size:11px;color:var(--tier-${key}-text)">
+    ${tierGlyphSvg(tier, 10)}${tierLabel(tier)}</span>`;
 }
 
 const row = (label: string, value: string) =>
@@ -14,22 +16,25 @@ const row = (label: string, value: string) =>
     <span style="color:var(--text-2)">${label}</span><span style="font-variant-numeric:tabular-nums;font-weight:600;text-align:right">${value}</span></div>`;
 
 /**
- * Small card that rides with the truck marker: the weather the truck meets at the forecast
- * hour (its nearest checkpoint at that ETA). Readings above Low take their tier colour.
+ * The variable message sign that rides with the truck: what it meets at the forecast hour
+ * (its nearest checkpoint at that ETA). Amber on black in both themes, so readings above Low
+ * use the bright (night) tier colours.
  */
 export function truckCard(cp: Checkpoint): string {
   const r = cp.risk;
   const w = cp.weather;
+  const bright = (tier: Tier) => PALETTE.dark.tier[tier];
   const reading = (label: string, value: string, tier: Tier | undefined) => {
     const hot = tier != null && tier > 0;
-    return `<span style="white-space:nowrap${hot ? `;color:var(--tier-${tier}-text);font-weight:700` : ''}">
-      <span style="color:var(--text-3);font-weight:500">${label}</span> ${value}</span>`;
+    return `<span style="white-space:nowrap${hot ? `;color:${bright(tier)}` : ''}"><span style="opacity:0.62">${label}</span> ${value}</span>`;
   };
-  return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
-      ${pill(r ? r.final_risk_tier : null)}
-      <span style="color:var(--text-3)">MP ${cp.milepost.toFixed(0)}</span>
+  const tier = r ? r.final_risk_tier : null;
+  return `<div style="display:flex;align-items:center;gap:7px;margin-bottom:2px">
+      <span>Mile ${cp.milepost.toFixed(0)}</span>
+      <span style="opacity:0.45">|</span>
+      <span style="display:inline-flex;align-items:center;gap:4px;color:${tier == null ? '#9CA3AF' : bright(tier)}">${tierGlyphSvg(tier, 9)}${tierLabel(tier)}</span>
     </div>
-    <div style="display:flex;gap:8px">
+    <div style="display:flex;gap:10px">
       ${reading('Wind', fmtNum(w.wind_mph, 0, 'mph'), r?.wind_tier)}
       ${reading('Rain', fmtNum(w.rain_inhr, 2, 'in/hr'), r?.rain_tier)}
       ${reading('Snow', fmtNum(w.snow_inhr, 2, 'in/hr'), r?.snow_tier)}
@@ -42,11 +47,11 @@ export function routePopup(route: RouteResult): string {
   const tierMiles = (['low_miles', 'moderate_miles', 'high_miles', 'severe_miles', 'no_travel_miles'] as const)
     .map((field, tier) => (m[field] > 0 ? `${pill(tier as Tier)} <span style="font-variant-numeric:tabular-nums">${fmtMiles(m[field])}</span>` : ''))
     .filter(Boolean)
-    .join('<span style="color:var(--text-3)"> · </span>');
+    .join('<span class="sep" style="color:var(--text-3)"></span>');
   return `<div style="min-width:230px;font-size:12px;line-height:1.4">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
       <span style="font-weight:800;font-size:13px;color:var(--route-${route.rank})">Route #${route.rank}</span>
-      ${route.recommended ? '<span style="color:var(--coral-text);font-weight:700;font-size:11px">Recommended</span>' : ''}
+      ${route.recommended ? '<span style="background:var(--accent);color:var(--accent-ink);font-weight:900;font-size:9.5px;letter-spacing:0.06em;text-transform:uppercase;padding:2px 5px 1px;border-radius:3px">Recommended</span>' : ''}
     </div>
     <div style="font-weight:600;margin-bottom:6px">${escapeHtml(route.name)}</div>
     ${row('Distance', fmtMiles(route.distance_miles))}
@@ -73,18 +78,18 @@ export function checkpointPopup(cp: Checkpoint, route: RouteResult): string {
          <span style="color:var(--text-3)">→</span>${pill(r.final_risk_tier)}</div>`
     : `<div style="margin:8px 0 6px;color:var(--text-2);font-weight:600">Risk not assessed</div>`;
   const loadRule = r?.load_rule_triggered
-    ? `<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--coral-soft);color:var(--text);font-size:11px;line-height:1.35">
+    ? `<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:11px;line-height:1.35">
          <b>Load rule:</b> ${escapeHtml(r.load_rule_triggered)}</div>`
     : '';
 
   return `<div style="min-width:230px;font-size:12px;line-height:1.4">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
       <span style="font-weight:800;font-size:13px">MP ${cp.milepost.toFixed(1)}</span>
-      <span style="color:var(--text-2);font-size:11px">Route #${route.rank} · ${kind}</span>
+      <span style="color:var(--text-2);font-size:11px">Route #${route.rank}<span class="sep"></span>${kind}</span>
     </div>
     <div style="color:var(--text-3);font-size:11px;font-variant-numeric:tabular-nums">${fmtCoord(cp.lat, cp.lon)}</div>
     ${tiers}
-    ${row('ETA', `${fmtOffset(Math.round((cp.elapsed_seconds / 3600) * 10) / 10)} · ${fmtUtc(cp.eta_utc)}`)}
+    ${row('ETA', `${fmtOffset(Math.round((cp.elapsed_seconds / 3600) * 10) / 10)}<span class="sep"></span>${fmtUtc(cp.eta_utc)}`)}
     ${row('Local', fmtLocal(cp.eta_utc))}
     ${row('Wind', `${fmtNum(w.wind_mph, 0, 'mph')} <span style="color:var(--text-3);font-weight:500">gust ${fmtNum(w.gust_mph, 0)}</span>`)}
     ${row('Rain', fmtNum(w.rain_inhr, 2, 'in/hr'))}

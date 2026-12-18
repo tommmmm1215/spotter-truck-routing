@@ -3,29 +3,39 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Design tokens. Light is the default; dark overrides via [data-theme="dark"]. */
+/*
+ * Design language: US highway signage on a road-atlas page.
+ * Guide-sign green for chrome, warning-sign yellow for the one primary action (black text),
+ * asphalt for ink, atlas paper for surfaces. Route colours come from the MUTCD service (blue),
+ * recreation (brown) and a magenta that is CVD-separable from both and from every risk tier.
+ * Risk-tier colours are semantic and never reused for anything else.
+ * Light is the default; dark ("night highway") overrides via [data-theme="dark"].
+ */
 :root {
   color-scheme: light;
-  --canvas: #faf8f5;
-  --panel: #ffffff;
-  --panel-border: #e6e1d8;
-  --panel-shadow: 0 8px 24px rgba(28, 32, 38, 0.06);
-  --input: #f7f5f0;
-  --hover: #f1eee8;
-  --text: #1c2026;
-  --text-2: #545b65;
-  --text-3: #656c76;
+  --canvas: #e9e4d8;
+  --panel: #fcfaf5;
+  --panel-border: #d6cebd;
+  --panel-shadow: 0 1px 0 rgba(23, 25, 28, 0.06), 0 6px 18px rgba(23, 25, 28, 0.08);
+  --input: #f3efe5;
+  --hover: #ece6d8;
+  --text: #17191c;
+  --text-2: #4a4e54;
+  --text-3: #5c6168;
+  --focus: #17191c;
 
-  --coral: #e85535;
-  --coral-hover: #d44627;
-  --coral-soft: #fdece8;
-  /* Coral and tier colours as *text* (WCAG AA 4.5:1 on panel, input and their own tints).
-     The brighter base colours stay for dots, fills, lines and the map. */
-  --coral-text: #c23516;
+  --sign: #0b6b3a;
+  --sign-deep: #085530;
+  --accent: #f5b700;
+  --accent-hover: #e3a800;
+  --accent-ink: #17191c;
+  /* Accent as text on paper (AA); the yellow itself is only ever a fill. */
+  --accent-text: #7a5200;
+  --asphalt: #2b2e33;
 
-  --route-1: #16a34a;
-  --route-2: #0284c7;
-  --route-3: #d97706;
+  --route-1: #1e5bb8;
+  --route-2: #9a5a1e;
+  --route-3: #c2307a;
 
   --tier-0: #059669;
   --tier-1: #ca8a04;
@@ -33,32 +43,36 @@
   --tier-3: #dc2626;
   --tier-4: #991b1b;
   --tier-na: #9ca3af;
+  /* Tier colours as *text* (WCAG AA 4.5:1 on panel, input and their own tints). */
   --tier-0-text: #047854;
   --tier-1-text: #906303;
   --tier-2-text: #b54409;
   --tier-3-text: #c62020;
   --tier-4-text: #991b1b;
-  --tier-na-text: #656c76;
+  --tier-na-text: #5c6168;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #11141a;
-  --panel: #1a1f29;
-  --panel-border: #2a3140;
-  --panel-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-  --input: #222834;
-  --hover: #252c39;
-  --text: #f1f5f9;
-  --text-2: #a8b3c4;
-  --text-3: #8994a4;
+  --canvas: #0f1113;
+  --panel: #17191c;
+  --panel-border: #2c3036;
+  --panel-shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --input: #1f2226;
+  --hover: #25292e;
+  --text: #f2efe6;
+  --text-2: #bdb8ac;
+  --text-3: #9d988c;
+  --focus: #ffc21a;
 
-  --coral-soft: rgba(232, 85, 53, 0.14);
-  --coral-text: #eb6e53;
+  --accent: #ffc21a;
+  --accent-hover: #ffcd47;
+  --accent-text: #ffc21a;
+  --asphalt: #2b2e33;
 
-  --route-1: #22c55e;
-  --route-2: #38bdf8;
-  --route-3: #f59e0b;
+  --route-1: #5b8def;
+  --route-2: #c07a3a;
+  --route-3: #e0569a;
 
   --tier-0: #34d399;
   --tier-1: #facc15;
@@ -71,7 +85,7 @@
   --tier-2-text: #fb923c;
   --tier-3-text: #f26363;
   --tier-4-text: #f65c76;
-  --tier-na-text: #8994a4;
+  --tier-na-text: #9d988c;
 }
 
 html,
@@ -82,30 +96,32 @@ body,
 
 /* One visible keyboard focus style for every control (mouse clicks don't trigger it). */
 :focus-visible {
-  outline: 2px solid var(--coral);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 body {
   margin: 0;
   background: var(--canvas);
   color: var(--text);
-  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Overpass', ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 @layer components {
+  /* Panels are printed sign blanks: small radius, crisp edge, a short drop. */
   .panel {
-    @apply rounded-2xl border bg-panel border-line;
+    @apply rounded-[10px] border bg-panel border-line;
     box-shadow: var(--panel-shadow);
   }
   .field {
-    @apply w-full rounded-xl border border-line bg-input px-3 py-2.5 text-sm text-ink outline-none transition;
-    @apply placeholder:text-ink-3 focus:border-coral focus:ring-2 focus:ring-coral/20;
+    @apply w-full rounded-md border border-line bg-input px-3 py-2.5 text-sm text-ink outline-none transition;
+    @apply placeholder:text-ink-3 focus:border-ink;
   }
+  /* Sign-style field labels: uppercase with open tracking. */
   .label {
-    @apply mb-1.5 block text-xs font-semibold text-ink-2;
+    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-[0.06em] text-ink-2;
   }
   .num {
     font-variant-numeric: tabular-nums;
@@ -121,7 +137,7 @@ body {
   background: var(--panel);
   color: var(--text);
   border: 1px solid var(--panel-border);
-  border-radius: 14px;
+  border-radius: 8px;
   box-shadow: var(--panel-shadow);
   padding: 12px 14px;
   font-family: inherit;
@@ -137,7 +153,10 @@ body {
 }
 .maplibregl-ctrl-attrib a { color: var(--text-2) !important; }
 
-/* Range input used by the forecast dock. */
+/*
+ * The forecast slider is drawn as a road: asphalt with a dashed yellow centre line, painted by
+ * the dock underneath a transparent range track. The thumb is a yellow sign disc.
+ */
 .timeline {
   -webkit-appearance: none;
   appearance: none;
@@ -145,36 +164,32 @@ body {
   height: 22px;
   cursor: pointer;
 }
-.timeline::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--input);
-}
-.timeline::-moz-range-track {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--input);
-}
+.timeline::-webkit-slider-runnable-track { height: 22px; background: transparent; }
+.timeline::-moz-range-track { height: 22px; background: transparent; }
 .timeline::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -6px;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
   border-radius: 999px;
-  background: var(--coral);
-  border: 3px solid var(--panel);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  background: var(--accent);
+  border: 3px solid #17191c;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 .timeline::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: var(--coral);
-  border: 3px solid var(--panel);
+  background: var(--accent);
+  border: 3px solid #17191c;
 }
-.timeline--clear::-webkit-slider-runnable-track { background: transparent; }
-.timeline--clear::-moz-range-track { background: transparent; }
-.timeline:focus-visible { outline: 2px solid var(--coral); outline-offset: 4px; border-radius: 8px; }
+.timeline:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 6px; }
+
+.road {
+  background:
+    repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 20px) center / 100% 2px no-repeat,
+    var(--asphalt);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -185,49 +200,74 @@ body {
   }
 }
 
-/* HTML markers: origin (A), destination (B) and the truck position for the forecast hour. */
+/* HTML markers: origin (A) as a guide sign, destination (B) in asphalt, the truck as a yellow disc. */
 .endpoint {
   z-index: 2;
   display: flex;
-  height: 28px;
-  width: 28px;
+  height: 26px;
+  width: 26px;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
-  border: 3px solid var(--panel);
-  font-size: 12px;
-  font-weight: 800;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
 }
-.endpoint-a { background: var(--coral); color: #fff; }
-.endpoint-b { background: var(--text); color: var(--panel); }
+.endpoint-a {
+  background: var(--sign);
+  box-shadow: inset 0 0 0 2px var(--sign), inset 0 0 0 3.5px #fff, 0 0 0 2px var(--panel), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.endpoint-b {
+  background: #17191c;
+  box-shadow: inset 0 0 0 2px #17191c, inset 0 0 0 3.5px #fff, 0 0 0 2px var(--panel), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
 .truck {
   position: relative;
   z-index: 1;
   height: 18px;
   width: 18px;
   border-radius: 999px;
-  background: var(--route-color, var(--coral));
-  border: 3px solid var(--panel);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--route-color, var(--coral)) 30%, transparent), 0 2px 6px rgba(0, 0, 0, 0.3);
+  background: var(--accent);
+  border: 3px solid #17191c;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--route-color, var(--accent)) 45%, transparent), 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
-/* Weather the truck meets at the forecast hour; rides to the right of the truck marker. */
+/*
+ * Weather the truck meets at the forecast hour, styled as a variable message sign:
+ * amber on black in both themes. Rides to the right of the truck marker.
+ */
 .truck-card {
   position: absolute;
-  left: 22px;
+  left: 24px;
   top: 50%;
   transform: translateY(-50%);
-  padding: 6px 9px;
-  border-radius: 12px;
-  border: 1px solid var(--panel-border);
-  background: var(--panel);
-  color: var(--text);
-  box-shadow: var(--panel-shadow);
+  padding: 6px 10px;
+  border-radius: 5px;
+  border: 2px solid #3a3e44;
+  background: #0b0c0d;
+  color: #ffb000;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   font-size: 11px;
-  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
 }
 .truck-card:empty { display: none; }
+
+/* Separator dot between inline facts (see ui/Sep.tsx). */
+.sep {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.55;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}

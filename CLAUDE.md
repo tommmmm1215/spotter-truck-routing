@@ -78,11 +78,16 @@ Frontend `frontend/src/`:
 - Python: type hints, dataclasses, module docstrings explain the *why*. New behaviour needs a test in
   `routing_engine/tests/` (mock `_query`, `get_json` or `analysis.fetch_hourly`; tests never hit the network).
 - TypeScript: strict mode. API shapes live in `src/types.ts` and must mirror `analysis.py`.
-- UI: Plus Jakarta Sans, `tabular-nums` (`.num`) on metrics, `rounded-2xl` panels, `rounded-xl` cards
-  and inputs, `rounded-full` pills. Coral `#E85535` is the only CTA colour. Route colours go by rank.
-  Risk colours are fixed per tier, and No Travel always shows the prohibited icon. No monospace headings, no glow effects.
-- Coral or tier colour used as *text* goes through `--coral-text` / `--tier-N-text` (WCAG AA 4.5:1). The base
-  colours are for dots, fills, lines and the map. Keyboard focus uses the global `:focus-visible` ring.
+- UI language is US highway signage: Overpass (the open Highway Gothic cut), uppercase bold headings and
+  labels, `tabular-nums` (`.num`) on metrics, squared corners (`.panel` 10px, fields and buttons `rounded-md`).
+  Guide-sign green `--sign` for the navbar, presets and the A marker. Yellow `--accent` is the only CTA colour
+  (black ink on it). Routes go by rank: blue, brown, magenta (validated for CVD). Interstate, US and state
+  shields come from `ui/Shield.tsx`, mileposts from `ui/MileMarker.tsx`, the truck card is a black VMS board.
+- Risk tiers are never colour alone: `lib/glyph.ts` gives each a sign shape (Low circle, Moderate/High/Severe
+  diamond, No Travel octagon with a bar). Use `TierBadge` / `TierGlyph` in React and `tierGlyphSvg` in popups.
+- Accent or tier colour used as *text* goes through `--accent-text` / `--tier-N-text` (WCAG AA 4.5:1). The base
+  colours are for fills, lines and the map. Keyboard focus uses the global `:focus-visible` ring.
+  Inline separators use `<Sep />` (`.sep` in HTML strings), not a `·` character.
 - Every badge or alert must derive from API data. No hard-coded status strings.
 - Layout must work at a 1366×640 viewport: one left sidebar (form, or results after analysis), an icon
   toolbar on the map, and a one-row dock. The map is the hero, so don't add a second side panel or floating cards over it.

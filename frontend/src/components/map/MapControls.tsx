@@ -27,8 +27,8 @@ function Btn({ label, onClick, disabled, pressed, children }: { label: string; o
       aria-label={label}
       aria-expanded={pressed}
       title={label}
-      className={`flex h-9 w-9 items-center justify-center transition hover:bg-hover hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-coral disabled:opacity-40 ${
-        pressed ? 'text-coral-text' : 'text-ink-2'
+      className={`flex h-9 w-9 items-center justify-center transition hover:bg-hover hover:text-ink disabled:opacity-40 ${
+        pressed ? 'bg-ink text-panel hover:bg-ink hover:text-panel' : 'text-ink-2'
       }`}
     >
       {children}
@@ -50,7 +50,7 @@ export default function MapControls({ style, layers, onLayersChange, onZoomIn, o
 
   return (
     <div className="absolute z-10" style={style} ref={ref}>
-      <div className="panel flex flex-col divide-y divide-[var(--panel-border)] overflow-hidden !rounded-xl">
+      <div className="panel flex flex-col divide-y divide-[var(--panel-border)] overflow-hidden !rounded-md">
         <Btn label="Zoom in" onClick={onZoomIn}>
           <Plus size={16} />
         </Btn>
@@ -71,7 +71,7 @@ export default function MapControls({ style, layers, onLayersChange, onZoomIn, o
               <span>{label}</span>
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-[#E85535]"
+                className="h-4 w-4 accent-[#0B6B3A]"
                 checked={layers[key]}
                 onChange={(e) => onLayersChange({ ...layers, [key]: e.target.checked })}
               />

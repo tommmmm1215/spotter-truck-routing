@@ -6,6 +6,7 @@ import type { Analysis, Hazard, Tier } from '../../types';
 import type { CheckpointRef } from '../map/MapView';
 import Segmented from '../ui/Segmented';
 import TierBadge from '../ui/TierBadge';
+import Sep from '../ui/Sep';
 
 interface Props {
   analysis: Analysis | null;
@@ -46,7 +47,7 @@ export default function CheckpointsTable({ analysis, onLocate }: Props) {
     <div className="mx-auto flex h-full max-w-7xl flex-col p-5">
       <div className="panel flex min-h-0 flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
-          <h2 className="mr-auto text-base font-bold">Weather Checkpoints</h2>
+          <h2 className="mr-auto pt-0.5 text-[15px] font-black uppercase tracking-[0.05em]">Weather Checkpoints</h2>
           <Segmented
             ariaLabel="Route"
             size="sm"
@@ -81,7 +82,7 @@ export default function CheckpointsTable({ analysis, onLocate }: Props) {
             <thead className="sticky top-0 z-10 bg-panel shadow-[0_1px_0_var(--panel-border)]">
               <tr className="text-ink-2">
                 {['Route', 'Milepost', 'Coordinates', 'ETA', 'Wind (gust)', 'Rain', 'Snow', 'Base → Final', 'Hazard', 'Load rule', 'Data', ''].map((h) => (
-                  <th key={h} className="whitespace-nowrap px-3 py-2.5 font-semibold">
+                  <th key={h} className="whitespace-nowrap px-3 pb-2 pt-2.5 text-[10.5px] font-black uppercase tracking-[0.06em] text-ink-2">
                     {h}
                   </th>
                 ))}
@@ -92,13 +93,13 @@ export default function CheckpointsTable({ analysis, onLocate }: Props) {
                 <tr key={`${route.id}-${cp.index}`} className="border-t border-line hover:bg-hover">
                   <td className="px-3 py-2">
                     <span className="inline-flex items-center gap-1.5 font-semibold">
-                      <span className="h-2 w-2 rounded-full" style={{ background: `var(--route-${route.rank})` }} />#{route.rank}
+                      <span className="flex h-5 w-5 items-center justify-center rounded-[3px] pt-0.5 text-[11px] font-black text-white" style={{ background: `var(--route-${route.rank})` }}>{route.rank}</span>
                     </span>
                   </td>
                   <td className="px-3 py-2 font-semibold">{cp.milepost.toFixed(1)}</td>
                   <td className="px-3 py-2 text-ink-2">{fmtCoord(cp.lat, cp.lon)}</td>
                   <td className="whitespace-nowrap px-3 py-2">
-                    <div>{fmtOffset(Math.round(cp.elapsed_seconds / 360) / 10)} · {fmtLocal(cp.eta_utc)}</div>
+                    <div>{fmtOffset(Math.round(cp.elapsed_seconds / 360) / 10)}<Sep />{fmtLocal(cp.eta_utc)}</div>
                     <div className="text-[11px] text-ink-3">{fmtUtc(cp.eta_utc)}</div>
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">
@@ -124,7 +125,7 @@ export default function CheckpointsTable({ analysis, onLocate }: Props) {
                     <button
                       type="button"
                       onClick={() => onLocate({ routeId: route.id, index: cp.index })}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-line text-ink-2 transition hover:border-coral hover:text-coral-text"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-line text-ink-2 transition hover:border-ink hover:text-ink"
                       aria-label={`Locate route #${route.rank} milepost ${cp.milepost.toFixed(1)} on the map`}
                       title="Locate on map"
                     >
