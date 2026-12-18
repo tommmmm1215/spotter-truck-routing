@@ -183,7 +183,7 @@ npm run dev
 
 There is no database and no migrations.
 
-**Tests:** `cd backend && pytest` (124 tests, no network: every upstream is mocked).
+**Tests:** `cd backend && pytest` (125 tests, no network: every upstream is mocked).
 **Type-check:** `cd frontend && npm run typecheck`.
 
 ## Deploy

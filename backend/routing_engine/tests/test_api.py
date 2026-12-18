@@ -233,6 +233,27 @@ def test_health_reports_each_service(client, monkeypatch):
     assert set(data["services"]) == {"osrm", "open_meteo", "geocoding"}
 
 
+def test_upstream_errors_carry_the_services_own_reason(monkeypatch):
+    from routing_engine.services import http
+
+    class FakeResponse:
+        status_code = 429
+
+        def iter_content(self, chunk_size):
+            yield b'{"error": true, "reason": "Minutely API request limit exceeded"}'
+
+        def close(self):
+            pass
+
+    class FakeSession:
+        def get(self, *args, **kwargs):
+            return FakeResponse()
+
+    monkeypatch.setattr(http, "session", lambda: FakeSession())
+    with pytest.raises(UpstreamUnavailable, match="Minutely API request limit exceeded"):
+        http.get_json("open_meteo", "https://example.invalid")
+
+
 def test_health_answers_even_when_a_service_hangs(client, monkeypatch):
     import threading
 

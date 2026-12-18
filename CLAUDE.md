@@ -10,7 +10,7 @@ heatmap smoothness, 15% code quality, 5% docs. Correctness and real API data bea
 # Backend (from backend/, venv at backend/venv)
 venv/Scripts/python -m pip install -r requirements-dev.txt
 venv/Scripts/python manage.py runserver 127.0.0.1:8000      # API + built frontend if frontend/dist exists
-venv/Scripts/python -m pytest                                # 124 tests, all upstreams mocked
+venv/Scripts/python -m pytest                                # 125 tests, all upstreams mocked
 venv/Scripts/python manage.py check
 
 # Frontend (from frontend/)

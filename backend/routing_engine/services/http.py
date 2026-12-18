@@ -40,6 +40,8 @@ def session() -> requests.Session:
             status_forcelist=(500, 502, 503, 504),
             allowed_methods=frozenset({"GET"}),
             raise_on_status=False,
+            # A rate-limited upstream may ask for minutes; fail now with its reason instead.
+            respect_retry_after_header=False,
         )
         adapter = HTTPAdapter(max_retries=retry, pool_connections=8, pool_maxsize=8)
         s.mount("https://", adapter)
@@ -112,16 +114,30 @@ def get_json(
     elapsed = time.perf_counter() - started
     if elapsed > 3:
         logger.info("%s answered HTTP %s, %d bytes in %.1f s", service, resp.status_code, len(body), elapsed)
-    if resp.status_code == 429:
-        raise UpstreamUnavailable(service, f"{service} rate limit reached, retry in a minute")
-    if resp.status_code >= 500:
-        raise UpstreamError(service, f"{service} returned HTTP {resp.status_code}")
+    if resp.status_code == 429 or resp.status_code >= 500:
+        reason = _reason(body)
+        logger.warning("%s HTTP %s: %s", service, resp.status_code, reason or body[:200])
+        if resp.status_code == 429:
+            raise UpstreamUnavailable(service, f"{service} rate limit reached: {reason or 'retry in a minute'}")
+        raise UpstreamError(service, f"{service} returned HTTP {resp.status_code}" + (f": {reason}" if reason else ""))
     try:
         payload = json.loads(body)
     except ValueError as exc:
         raise UpstreamError(service, f"{service} returned a non-JSON response") from exc
     if resp.status_code >= 400 and not allow_client_errors:
         # Both OSRM and Open-Meteo explain 4xx errors in the body; keep that message.
-        reason = payload.get("message") or payload.get("reason") if isinstance(payload, dict) else None
+        reason = _reason(body)
         raise UpstreamError(service, f"{service} rejected the request: {reason or resp.status_code}")
     return payload
+
+
+def _reason(body: bytes) -> Optional[str]:
+    """The upstream's own explanation ("reason" for Open-Meteo, "message" for OSRM), if any."""
+    try:
+        payload = json.loads(body)
+    except ValueError:
+        return None
+    if isinstance(payload, dict):
+        reason = payload.get("reason") or payload.get("message")
+        return str(reason)[:200] if reason else None
+    return None
