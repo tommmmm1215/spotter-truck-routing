@@ -40,14 +40,18 @@ export default function RouteDetails({ route, rules }: { route: RouteResult; rul
   return (
     <div className="space-y-3">
       {route.recommendation_reason && (
-        <p className={`rounded-xl px-3 py-2 text-xs leading-snug ${route.recommended ? 'bg-coral-soft' : 'bg-input text-ink-2'}`}>
-          {route.recommended && (
-            <span className="mr-1 inline-flex items-center gap-1 font-bold text-coral">
-              <Award size={12} /> Recommended.
-            </span>
-          )}
-          {route.recommendation_reason}
-        </p>
+        <div className="rounded-xl border border-line px-3 py-2 text-xs leading-snug">
+          <div className={`mb-0.5 flex items-center gap-1 font-bold ${route.recommended ? 'text-coral-text' : 'text-ink-2'}`}>
+            {route.recommended ? (
+              <>
+                <Award size={12} /> Recommended
+              </>
+            ) : (
+              `Why it ranks #${route.rank}`
+            )}
+          </div>
+          <p className="text-ink-2">{route.recommendation_reason}</p>
+        </div>
       )}
 
       <div className="grid grid-cols-3 gap-2">
@@ -85,7 +89,7 @@ export default function RouteDetails({ route, rules }: { route: RouteResult; rul
       </div>
 
       {m.load_rule_checkpoints > 0 && (
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-coral">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-coral-text">
           <Weight size={12} /> Load rule raised risk at {m.load_rule_checkpoints} checkpoint{m.load_rule_checkpoints > 1 ? 's' : ''}
         </div>
       )}

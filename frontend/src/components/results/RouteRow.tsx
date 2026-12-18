@@ -31,7 +31,7 @@ function RouteRow({ route, selected, onSelect }: Props) {
             <span className="truncate text-[13px] font-bold" title={route.name}>
               {route.name}
             </span>
-            {route.recommended && <Award size={13} className="shrink-0 text-coral" aria-label="Recommended" />}
+            {route.recommended && <Award size={13} className="shrink-0 text-coral-text" aria-label="Recommended" />}
           </div>
           <div className="num text-[11px] text-ink-2">
             {fmtMiles(route.distance_miles)} · {fmtDuration(route.duration_seconds)}

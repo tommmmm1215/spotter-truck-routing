@@ -81,6 +81,8 @@ Frontend `frontend/src/`:
 - UI: Plus Jakarta Sans, `tabular-nums` (`.num`) on metrics, `rounded-2xl` panels, `rounded-xl` cards
   and inputs, `rounded-full` pills. Coral `#E85535` is the only CTA colour. Route colours go by rank.
   Risk colours are fixed per tier, and No Travel always shows the prohibited icon. No monospace headings, no glow effects.
+- Coral or tier colour used as *text* goes through `--coral-text` / `--tier-N-text` (WCAG AA 4.5:1). The base
+  colours are for dots, fills, lines and the map. Keyboard focus uses the global `:focus-visible` ring.
 - Every badge or alert must derive from API data. No hard-coded status strings.
 - Layout must work at a 1366×640 viewport: one left sidebar (form, or results after analysis), an icon
   toolbar on the map, and a one-row dock. The map is the hero, so don't add a second side panel or floating cards over it.

@@ -13,12 +13,15 @@
   --input: #f7f5f0;
   --hover: #f1eee8;
   --text: #1c2026;
-  --text-2: #646b75;
-  --text-3: #8b929c;
+  --text-2: #545b65;
+  --text-3: #656c76;
 
   --coral: #e85535;
   --coral-hover: #d44627;
   --coral-soft: #fdece8;
+  /* Coral and tier colours as *text* (WCAG AA 4.5:1 on panel, input and their own tints).
+     The brighter base colours stay for dots, fills, lines and the map. */
+  --coral-text: #c23516;
 
   --route-1: #16a34a;
   --route-2: #0284c7;
@@ -30,6 +33,12 @@
   --tier-3: #dc2626;
   --tier-4: #991b1b;
   --tier-na: #9ca3af;
+  --tier-0-text: #047854;
+  --tier-1-text: #906303;
+  --tier-2-text: #b54409;
+  --tier-3-text: #c62020;
+  --tier-4-text: #991b1b;
+  --tier-na-text: #656c76;
 }
 
 [data-theme='dark'] {
@@ -41,10 +50,11 @@
   --input: #222834;
   --hover: #252c39;
   --text: #f1f5f9;
-  --text-2: #94a3b8;
-  --text-3: #6b778a;
+  --text-2: #a8b3c4;
+  --text-3: #8994a4;
 
   --coral-soft: rgba(232, 85, 53, 0.14);
+  --coral-text: #eb6e53;
 
   --route-1: #22c55e;
   --route-2: #38bdf8;
@@ -56,12 +66,25 @@
   --tier-3: #ef4444;
   --tier-4: #f43f5e;
   --tier-na: #64748b;
+  --tier-0-text: #34d399;
+  --tier-1-text: #facc15;
+  --tier-2-text: #fb923c;
+  --tier-3-text: #f26363;
+  --tier-4-text: #f65c76;
+  --tier-na-text: #8994a4;
 }
 
 html,
 body,
 #root {
   height: 100%;
+}
+
+/* One visible keyboard focus style for every control (mouse clicks don't trigger it). */
+:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 body {

@@ -79,7 +79,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
       <div className="flex items-center justify-between px-4 pb-2 pt-4">
         <h2 className="text-[15px] font-bold">Route Parameters</h2>
         {onBack && (
-          <button type="button" onClick={onBack} className="flex items-center gap-1 text-xs font-semibold text-ink-2 hover:text-coral">
+          <button type="button" onClick={onBack} className="flex items-center gap-1 text-xs font-semibold text-ink-2 hover:text-coral-text">
             <ArrowLeft size={12} /> Results
           </button>
         )}
@@ -120,7 +120,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
                 setOrigin({ text: p.origin.label, place: p.origin });
                 setDestination({ text: p.destination.label, place: p.destination });
               }}
-              className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-ink-2 transition hover:border-coral hover:text-coral"
+              className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-ink-2 transition hover:border-coral hover:text-coral-text"
             >
               {p.label}
             </button>
@@ -132,7 +132,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
             <label className="label" htmlFor="departure">
               Departure <span className="font-normal text-ink-3">· {localTzLabel(departure ? new Date(departure) : new Date())}</span>
             </label>
-            <button type="button" className="text-[11px] font-semibold text-coral hover:underline" onClick={() => setDeparture(toLocalInput(new Date()))}>
+            <button type="button" className="text-[11px] font-semibold text-coral-text hover:underline" onClick={() => setDeparture(toLocalInput(new Date()))}>
               Now
             </button>
           </div>
@@ -178,7 +178,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
             className={`mt-1.5 flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] leading-snug ${hint.active ? 'bg-coral-soft text-ink' : 'text-ink-3'}`}
             aria-live="polite"
           >
-            <Info size={12} className={`shrink-0 ${hint.active ? 'text-coral' : ''}`} />
+            <Info size={12} className={`shrink-0 ${hint.active ? 'text-coral-text' : ''}`} />
             {loadValid ? hint.text : 'Enter a weight between 0 and 200,000 lb.'}
           </div>
         </div>

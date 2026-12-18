@@ -1,12 +1,12 @@
 import { escapeHtml, fmtCoord, fmtDuration, fmtLocal, fmtMiles, fmtNum, fmtOffset, fmtUtc } from '../../lib/format';
-import { tierColor } from '../../lib/palette';
 import { HAZARD_LABELS, tierLabel } from '../../lib/risk';
-import type { Checkpoint, RouteResult, Theme, Tier } from '../../types';
+import type { Checkpoint, RouteResult, Tier } from '../../types';
 
-function pill(theme: Theme, tier: Tier | null) {
-  const color = tierColor(theme, tier);
-  return `<span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:${color}">
-    <span style="width:8px;height:8px;border-radius:999px;background:${color}"></span>${tierLabel(tier)}</span>`;
+/** Tier label in its text colour with a dot in the base colour (CSS variables, so popups follow theme changes). */
+function pill(tier: Tier | null) {
+  const key = tier == null ? 'na' : tier;
+  return `<span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--tier-${key}-text)">
+    <span style="width:8px;height:8px;border-radius:999px;background:var(--tier-${key})"></span>${tierLabel(tier)}</span>`;
 }
 
 const row = (label: string, value: string) =>
@@ -17,16 +17,16 @@ const row = (label: string, value: string) =>
  * Small card that rides with the truck marker: the weather the truck meets at the forecast
  * hour (its nearest checkpoint at that ETA). Readings above Low take their tier colour.
  */
-export function truckCard(cp: Checkpoint, theme: Theme): string {
+export function truckCard(cp: Checkpoint): string {
   const r = cp.risk;
   const w = cp.weather;
   const reading = (label: string, value: string, tier: Tier | undefined) => {
     const hot = tier != null && tier > 0;
-    return `<span style="white-space:nowrap${hot ? `;color:${tierColor(theme, tier)};font-weight:700` : ''}">
+    return `<span style="white-space:nowrap${hot ? `;color:var(--tier-${tier}-text);font-weight:700` : ''}">
       <span style="color:var(--text-3);font-weight:500">${label}</span> ${value}</span>`;
   };
   return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
-      ${pill(theme, r ? r.final_risk_tier : null)}
+      ${pill(r ? r.final_risk_tier : null)}
       <span style="color:var(--text-3)">MP ${cp.milepost.toFixed(0)}</span>
     </div>
     <div style="display:flex;gap:8px">
@@ -37,29 +37,29 @@ export function truckCard(cp: Checkpoint, theme: Theme): string {
 }
 
 /** HTML for the route summary shown when hovering a route line. All dynamic strings are escaped. */
-export function routePopup(route: RouteResult, theme: Theme): string {
+export function routePopup(route: RouteResult): string {
   const m = route.metrics;
   const tierMiles = (['low_miles', 'moderate_miles', 'high_miles', 'severe_miles', 'no_travel_miles'] as const)
-    .map((field, tier) => (m[field] > 0 ? `${pill(theme, tier as Tier)} <span style="font-variant-numeric:tabular-nums">${fmtMiles(m[field])}</span>` : ''))
+    .map((field, tier) => (m[field] > 0 ? `${pill(tier as Tier)} <span style="font-variant-numeric:tabular-nums">${fmtMiles(m[field])}</span>` : ''))
     .filter(Boolean)
     .join('<span style="color:var(--text-3)"> · </span>');
   return `<div style="min-width:230px;font-size:12px;line-height:1.4">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
       <span style="font-weight:800;font-size:13px;color:var(--route-${route.rank})">Route #${route.rank}</span>
-      ${route.recommended ? '<span style="color:var(--coral);font-weight:700;font-size:11px">Recommended</span>' : ''}
+      ${route.recommended ? '<span style="color:var(--coral-text);font-weight:700;font-size:11px">Recommended</span>' : ''}
     </div>
     <div style="font-weight:600;margin-bottom:6px">${escapeHtml(route.name)}</div>
     ${row('Distance', fmtMiles(route.distance_miles))}
     ${row('Drive time', fmtDuration(route.duration_seconds))}
     ${row('Arrives', fmtLocal(route.arrival_utc))}
-    ${row('Peak risk', pill(theme, m.peak_risk_tier))}
+    ${row('Peak risk', pill(m.peak_risk_tier))}
     ${row('Avg risk (0–4)', m.avg_risk_score == null ? '—' : m.avg_risk_score.toFixed(2))}
     <div style="margin-top:6px;font-size:11px">${tierMiles || '<span style="color:var(--text-2)">No forecast data</span>'}</div>
   </div>`;
 }
 
 /** HTML for a checkpoint popup. All dynamic strings are escaped. */
-export function checkpointPopup(cp: Checkpoint, route: RouteResult, theme: Theme): string {
+export function checkpointPopup(cp: Checkpoint, route: RouteResult): string {
   const w = cp.weather;
   const r = cp.risk;
   const kind = cp.kind === 'origin' ? 'Origin' : cp.kind === 'destination' ? 'Destination' : 'Checkpoint';
@@ -69,8 +69,8 @@ export function checkpointPopup(cp: Checkpoint, route: RouteResult, theme: Theme
       : `<div style="margin-top:6px;padding:4px 8px;border-radius:8px;background:var(--input);color:var(--text-2);font-size:11px">
           Forecast ${cp.weather_status === 'interpolated' ? 'gap filled from neighbouring hours' : 'unavailable for this ETA'}</div>`;
   const tiers = r
-    ? `<div style="display:flex;align-items:center;gap:6px;margin:8px 0 6px">${pill(theme, r.base_risk_tier)}
-         <span style="color:var(--text-3)">→</span>${pill(theme, r.final_risk_tier)}</div>`
+    ? `<div style="display:flex;align-items:center;gap:6px;margin:8px 0 6px">${pill(r.base_risk_tier)}
+         <span style="color:var(--text-3)">→</span>${pill(r.final_risk_tier)}</div>`
     : `<div style="margin:8px 0 6px;color:var(--text-2);font-weight:600">Risk not assessed</div>`;
   const loadRule = r?.load_rule_triggered
     ? `<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--coral-soft);color:var(--text);font-size:11px;line-height:1.35">

@@ -28,7 +28,7 @@ function Btn({ label, onClick, disabled, pressed, children }: { label: string; o
       aria-expanded={pressed}
       title={label}
       className={`flex h-9 w-9 items-center justify-center transition hover:bg-hover hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-coral disabled:opacity-40 ${
-        pressed ? 'text-coral' : 'text-ink-2'
+        pressed ? 'text-coral-text' : 'text-ink-2'
       }`}
     >
       {children}

@@ -124,9 +124,11 @@ export default function CheckpointsTable({ analysis, onLocate }: Props) {
                     <button
                       type="button"
                       onClick={() => onLocate({ routeId: route.id, index: cp.index })}
-                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line px-2.5 py-1 text-[11px] font-semibold text-ink-2 transition hover:border-coral hover:text-coral"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-line text-ink-2 transition hover:border-coral hover:text-coral-text"
+                      aria-label={`Locate route #${route.rank} milepost ${cp.milepost.toFixed(1)} on the map`}
+                      title="Locate on map"
                     >
-                      <Crosshair size={11} /> Locate on Map
+                      <Crosshair size={13} />
                     </button>
                   </td>
                 </tr>

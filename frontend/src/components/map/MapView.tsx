@@ -132,7 +132,7 @@ export default function MapView(props: Props) {
       map.getCanvas().style.cursor = 'pointer';
       const hit = findCheckpoint(e);
       if (!hit) return;
-      hoverPopup.current!.setLngLat([hit.cp.lon, hit.cp.lat]).setHTML(checkpointPopup(hit.cp, hit.route, appliedTheme.current)).addTo(map);
+      hoverPopup.current!.setLngLat([hit.cp.lon, hit.cp.lat]).setHTML(checkpointPopup(hit.cp, hit.route)).addTo(map);
     });
     map.on('mouseleave', LYR.cpCircle, () => {
       map.getCanvas().style.cursor = '';
@@ -150,7 +150,7 @@ export default function MapView(props: Props) {
       // Checkpoint dots sit on the line and have their own popup.
       if (map.queryRenderedFeatures(e.point, { layers: [LYR.cpCircle] }).length) return;
       const route = latest.current.analysis?.routes.find((r) => r.id === e.features?.[0]?.properties.id);
-      if (route) hoverPopup.current!.setLngLat(e.lngLat).setHTML(routePopup(route, appliedTheme.current)).addTo(map);
+      if (route) hoverPopup.current!.setLngLat(e.lngLat).setHTML(routePopup(route)).addTo(map);
     });
     map.on('mouseleave', LYR.routeLine, () => {
       map.getCanvas().style.cursor = '';
@@ -182,7 +182,7 @@ export default function MapView(props: Props) {
     pinnedPopup.current?.remove();
     pinnedPopup.current = new maplibregl.Popup({ offset: 12, maxWidth: '300px' })
       .setLngLat([cp.lon, cp.lat])
-      .setHTML(checkpointPopup(cp, route, appliedTheme.current))
+      .setHTML(checkpointPopup(cp, route))
       .addTo(map);
   }
 
@@ -296,10 +296,10 @@ export default function MapView(props: Props) {
       el.title = hour * 3600 >= route.duration_seconds ? 'Arrived' : `Truck position at +${hour.toFixed(1)}h`;
       // Rewrite the card only when the truck reaches another checkpoint (not every frame).
       const cp = checkpointAt(route.checkpoints, hour * 3600);
-      const key = cp ? `${route.id}:${cp.index}:${appliedTheme.current}` : '';
+      const key = cp ? `${route.id}:${cp.index}` : '';
       if (key !== truckCardKey.current) {
         truckCardKey.current = key;
-        (el.firstElementChild as HTMLElement).innerHTML = cp ? truckCard(cp, appliedTheme.current) : '';
+        (el.firstElementChild as HTMLElement).innerHTML = cp ? truckCard(cp) : '';
       }
       truckMarker.current.setLngLat(lngLat).addTo(map);
     } else {

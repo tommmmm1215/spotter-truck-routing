@@ -42,7 +42,7 @@ function ResultsPanel({ analysis, selectedRouteId, onSelectRoute, onHoverCheckpo
         <button
           type="button"
           onClick={onEdit}
-          className="flex shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-ink-2 transition hover:border-coral hover:text-coral"
+          className="flex shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-ink-2 transition hover:border-coral hover:text-coral-text"
         >
           <Pencil size={12} /> Edit
         </button>
@@ -69,7 +69,7 @@ function ResultsPanel({ analysis, selectedRouteId, onSelectRoute, onHoverCheckpo
       <section className="mx-4 mt-4 border-t border-line pb-4 pt-3" aria-label="Checkpoints">
         <div className="mb-1 flex items-baseline justify-between gap-2">
           <h3 className="text-sm font-bold">{showAll ? 'All checkpoints' : 'Checkpoints to watch'}</h3>
-          <button type="button" className="num text-[11px] font-semibold text-coral hover:underline" onClick={() => setShowAll((v) => !v)}>
+          <button type="button" className="num text-[11px] font-semibold text-coral-text hover:underline" onClick={() => setShowAll((v) => !v)}>
             {showAll ? (hazards.length ? `Only Moderate+ (${hazards.length})` : 'Hide') : `Show all ${selected.checkpoints.length}`}
           </button>
         </div>

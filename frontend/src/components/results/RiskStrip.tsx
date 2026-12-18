@@ -7,7 +7,8 @@ import type { Checkpoint } from '../../types';
 export default function RiskStrip({ checkpoints, height = 8 }: { checkpoints: Checkpoint[]; height?: number }) {
   const total = checkpoints.reduce((s, c) => s + c.segment_miles, 0) || 1;
   return (
-    <div className="flex w-full gap-px overflow-hidden rounded-full bg-line" style={{ height }} role="img" aria-label="Risk along the route">
+    // Thin strips are drawn continuous: 1 px separators between ~80 segments read as a dotted rule.
+    <div className={`flex w-full overflow-hidden rounded-full bg-line ${height > 4 ? 'gap-px' : ''}`} style={{ height }} role="img" aria-label="Risk along the route">
       {checkpoints.map((cp) => {
         const tier = cp.risk?.final_risk_tier;
         return (

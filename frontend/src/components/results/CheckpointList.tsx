@@ -35,7 +35,7 @@ export default function CheckpointList({ route, items = route.checkpoints, onHov
                 </span>
                 <span className="flex items-center gap-1 text-[11px] text-ink-3">
                   <WeatherReadings weather={cp.weather} risk={cp.risk} />
-                  {cp.risk?.load_rule_triggered && <Weight size={11} className="ml-1 text-coral" aria-label="Load rule applied" />}
+                  {cp.risk?.load_rule_triggered && <Weight size={11} className="ml-1 text-coral-text" aria-label="Load rule applied" />}
                   {cp.weather_status === 'interpolated' && <span className="ml-1">· gap-filled</span>}
                 </span>
               </span>

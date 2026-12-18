@@ -23,7 +23,7 @@ export default function WeatherReadings({ weather, risk }: { weather: Weather; r
           <span
             key={label}
             className={`inline-flex items-center gap-0.5 ${hot ? 'font-bold' : 'text-ink-3'}`}
-            style={hot ? { color: `var(--tier-${t})` } : undefined}
+            style={hot ? { color: `var(--tier-${t}-text)` } : undefined}
             title={`${label} ${value(weather)} ${unit} · ${tierLabel(t)}`}
           >
             <Icon size={11} aria-label={label} />

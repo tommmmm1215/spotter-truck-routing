@@ -28,7 +28,13 @@ export default function Navbar({ tab, onTab, checkpointCount, theme, onTheme, ma
   return (
     <header className="relative z-20 grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-line bg-panel px-4">
       <div className="flex min-w-0 items-center gap-2.5">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-coral text-base font-extrabold text-white">S</div>
+        {/* Mark: a route from A to B bending around weather. */}
+        <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" aria-hidden>
+          <rect width="32" height="32" rx="9" fill="#E85535" />
+          <path d="M9.5 22.5c0-4.6 3.4-5.6 6.5-6.5s6.5-1.9 6.5-6.5" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+          <circle cx="9.5" cy="22.5" r="2.7" fill="#fff" />
+          <circle cx="22.5" cy="9.5" r="2.7" fill="#fff" />
+        </svg>
         <div className="min-w-0 leading-tight">
           <div className="truncate text-sm font-extrabold tracking-tight">Spotter Routing</div>
           <div className="truncate text-[11px] text-ink-2">Weather-aware truck routing</div>
@@ -75,7 +81,7 @@ export default function Navbar({ tab, onTab, checkpointCount, theme, onTheme, ma
           type="button"
           onClick={onToggleMapOnly}
           aria-pressed={mapOnly}
-          className={`${iconBtn} ${mapOnly ? 'border-coral bg-coral-soft text-coral' : 'border-line text-ink-2 hover:text-ink'}`}
+          className={`${iconBtn} ${mapOnly ? 'border-coral bg-coral-soft text-coral-text' : 'border-line text-ink-2 hover:text-ink'}`}
           aria-label={mapOnly ? 'Show sidebar' : 'Map view: hide sidebar'}
           title={mapOnly ? 'Show sidebar' : 'Map view'}
         >
