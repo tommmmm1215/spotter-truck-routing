@@ -22,7 +22,7 @@ interface Props {
 
 const LATLON = /^\s*-?\d{1,2}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?\s*$/;
 
-/** Text input with debounced Photon autocomplete. Accepts free text or "lat, lon". */
+/** Text input with debounced place autocomplete. Accepts free text or "lat, lon". */
 export default function PlaceInput({ badge, label, value, onChange, placeholder, action }: Props) {
   const [results, setResults] = useState<Place[]>([]);
   const [open, setOpen] = useState(false);

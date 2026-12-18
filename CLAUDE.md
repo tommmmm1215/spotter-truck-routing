@@ -10,7 +10,7 @@ heatmap smoothness, 15% code quality, 5% docs. Correctness and real API data bea
 # Backend (from backend/, venv at backend/venv)
 venv/Scripts/python -m pip install -r requirements-dev.txt
 venv/Scripts/python manage.py runserver 127.0.0.1:8000      # API + built frontend if frontend/dist exists
-venv/Scripts/python -m pytest                                # 121 tests, all upstreams mocked
+venv/Scripts/python -m pytest                                # 123 tests, all upstreams mocked
 venv/Scripts/python manage.py check
 
 # Frontend (from frontend/)
@@ -39,7 +39,7 @@ Backend `backend/routing_engine/services/`. Every module except views is plain P
 | `ranking.py` | Mile attribution, `ranking_key`, `explain`, `advisory` |
 | `heatmap.py` | Corridor lattice (≤ 320 points), 50 hourly values per point |
 | `http.py` | Pooled session + retries; `UpstreamError` (502), `UpstreamUnavailable` (503), `UpstreamTimeout` (504), `NotFound` (422) |
-| `geocoding.py` / `health.py` / `units.py` | Photon + "lat, lon" parsing / live upstream checks / unit conversion |
+| `geocoding.py` / `health.py` / `units.py` | Photon with Open-Meteo geocoding fallback (Photon refuses Render) + "lat, lon" / live upstream checks / unit conversion |
 
 Endpoints (`routing_engine/urls.py`): `GET /api/health/`, `GET /api/geocode/?q=`, `POST /api/routes/analyze/`.
 Error bodies are uniform via `routing_engine/exceptions.py`. Non-API paths serve `frontend/dist/index.html`.

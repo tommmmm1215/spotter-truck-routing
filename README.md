@@ -9,7 +9,8 @@ then travel time. A 0–48 h heatmap animates the weather along the whole corrid
 - **Walkthrough (Loom):** _add your Loom link_
 
 All data is live from keyless public APIs: [OSRM](https://project-osrm.org/) (routing),
-[Open-Meteo](https://open-meteo.com/) (hourly forecasts) and [Photon](https://photon.komoot.io/) (geocoding).
+[Open-Meteo](https://open-meteo.com/) (hourly forecasts) and [Photon](https://photon.komoot.io/) (geocoding, with
+Open-Meteo's geocoder as the fallback when Photon refuses a host, as it does Render).
 Nothing is mocked or simulated. When an upstream fails, the API returns a 502/503/504 that names the service.
 It never substitutes fake weather.
 
@@ -19,7 +20,7 @@ It never substitutes fake weather.
 
 | Requirement | Where |
 | --- | --- |
-| Origin, destination, departure time, load weight | Sidebar form (swaps to results after analysis; *Edit* brings it back). Photon autocomplete, `lat, lon` input, CHI→DEN / DAL→ATL / SEA→SLC presets |
+| Origin, destination, departure time, load weight | Sidebar form (swaps to results after analysis; *Edit* brings it back). Place autocomplete, `lat, lon` input, CHI→DEN / DAL→ATL / SEA→SLC presets |
 | 3 route options from a routing API | `services/routing.py`: OSRM alternatives, plus lateral-waypoint detours when OSRM returns fewer than 3 |
 | Weather every 10 / 25 / 50 mi at each checkpoint's ETA | `services/geo.py` (sampling, ETA) + `services/weather.py` (sampling the forecast at the ETA) |
 | Risk from the rule table + load rules | `services/risk.py` (pure, exhaustively tested) |
@@ -34,7 +35,7 @@ React + TypeScript (Vite, Tailwind, MapLibre GL)              Django + DRF (stat
 ┌──────────────────────────────────────┐   POST /api/routes/analyze/   ┌──────────────────────────────────────────┐
 │ ParamsPanel ─ PlaceInput ─ presets   │ ────────────────────────────▶ │ serializers.py   validate inputs (400)   │
 │ MapView     ─ routes, checkpoints,   │                               │ analysis.py      orchestrates:           │
-│               heatmap, truck marker  │ ◀──────────────────────────── │   geocoding.py   Photon / "lat, lon"     │
+│               heatmap, truck marker  │ ◀──────────────────────────── │   geocoding.py   Photon → Open-Meteo     │
 │ TimelineDock (0–48 h, play/pause)    │   routes + checkpoints +      │   routing.py     OSRM, 3 distinct routes │
 │ ResultsPanel / CheckpointsTable      │   ranking + heatmap grid      │   geo.py         Haversine, ETAs         │
 └──────────────────────────────────────┘                               │   weather.py     Open-Meteo, batched     │
@@ -141,8 +142,8 @@ Travel miles, it reads *"Best available — No Travel advisory active"*.
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| `GET` | `/api/health/` | Real reachability of `osrm`, `open_meteo`, `photon` (cached 30 s, `?fresh=1` bypasses). `503` if all down |
-| `GET` | `/api/geocode/?q=` | Photon suggestions; `lat, lon` is parsed locally |
+| `GET` | `/api/health/` | Real reachability of `osrm`, `open_meteo`, `geocoding` (cached 30 s, `?fresh=1` bypasses). `503` if all down |
+| `GET` | `/api/geocode/?q=` | Photon suggestions, Open-Meteo place search if Photon is unreachable; `lat, lon` is parsed locally |
 | `POST` | `/api/routes/analyze/` | Full analysis (routes, checkpoints, ranking, advisory, heatmap, rules) |
 
 ```json
@@ -181,7 +182,7 @@ npm run dev
 
 There is no database and no migrations.
 
-**Tests:** `cd backend && pytest` (121 tests, no network: every upstream is mocked).
+**Tests:** `cd backend && pytest` (123 tests, no network: every upstream is mocked).
 **Type-check:** `cd frontend && npm run typecheck`.
 
 ## Deploy

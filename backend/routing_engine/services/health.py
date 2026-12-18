@@ -1,18 +1,19 @@
-"""Live reachability checks for the three upstream services."""
+"""Live reachability checks for routing, forecasts and geocoding."""
 
 from __future__ import annotations
 
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from typing import Callable
+from typing import Callable, Optional
 
 from django.conf import settings
 from django.core.cache import cache
 
+from .geocoding import PHOTON_DOWN_KEY, PHOTON_DOWN_TTL
 from .http import UpstreamError, get_json
 
-CACHE_KEY = "health:v1"
+CACHE_KEY = "health:v2"
 CACHE_TTL = 30
 
 
@@ -27,18 +28,25 @@ def _open_meteo() -> None:
     get_json("open_meteo", settings.OPEN_METEO_URL, params, timeout=5)
 
 
-def _photon() -> None:
-    get_json("photon", settings.PHOTON_URL, {"q": "Chicago", "limit": 1}, timeout=5)
+def _geocoding() -> Optional[str]:
+    """Photon, or Open-Meteo's geocoder when Photon is unreachable (see geocoding.py)."""
+    if not cache.get(PHOTON_DOWN_KEY):
+        try:
+            get_json("photon", settings.PHOTON_URL, {"q": "Chicago", "limit": 1}, timeout=5)
+            return None
+        except UpstreamError:
+            cache.set(PHOTON_DOWN_KEY, True, PHOTON_DOWN_TTL)
+    get_json("open_meteo_geocoding", settings.OPEN_METEO_GEOCODING_URL, {"name": "Chicago", "count": 1}, timeout=5)
+    return "Photon unreachable, using Open-Meteo geocoding"
 
 
-CHECKS: dict[str, Callable[[], None]] = {"osrm": _osrm, "open_meteo": _open_meteo, "photon": _photon}
+CHECKS: dict[str, Callable[[], Optional[str]]] = {"osrm": _osrm, "open_meteo": _open_meteo, "geocoding": _geocoding}
 
 
-def _run(check: Callable[[], None]) -> dict:
+def _run(check: Callable[[], Optional[str]]) -> dict:
     started = time.perf_counter()
     try:
-        check()
-        status, detail = "ok", None
+        status, detail = "ok", check()
     except UpstreamError as exc:
         status, detail = "down", str(exc.detail)
     return {"status": status, "latency_ms": round((time.perf_counter() - started) * 1000), "detail": detail}

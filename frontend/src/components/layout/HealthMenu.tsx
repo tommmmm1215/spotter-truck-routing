@@ -4,7 +4,7 @@ import type { Health } from '../../types';
 const NAMES: Record<keyof Health['services'], string> = {
   osrm: 'OSRM routing',
   open_meteo: 'Open-Meteo forecast',
-  photon: 'Photon geocoding',
+  geocoding: 'Geocoding',
 };
 
 const DOT = { ok: 'var(--tier-0)', degraded: 'var(--tier-1)', down: 'var(--tier-3)' } as const;

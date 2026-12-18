@@ -84,6 +84,7 @@ REST_FRAMEWORK = {
 # Upstream services (all keyless by default).
 OSRM_URL = os.environ.get("OSRM_URL", "https://router.project-osrm.org").rstrip("/")
 PHOTON_URL = os.environ.get("PHOTON_URL", "https://photon.komoot.io/api/")
+OPEN_METEO_GEOCODING_URL = os.environ.get("OPEN_METEO_GEOCODING_URL", "https://geocoding-api.open-meteo.com/v1/search")
 OPEN_METEO_API_KEY = os.environ.get("OPEN_METEO_API_KEY", "")
 OPEN_METEO_URL = os.environ.get(
     "OPEN_METEO_URL",

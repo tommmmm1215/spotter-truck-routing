@@ -151,7 +151,7 @@ export type ServiceStatus = 'ok' | 'down';
 
 export interface Health {
   status: 'ok' | 'degraded' | 'down';
-  services: Record<'osrm' | 'open_meteo' | 'photon', { status: ServiceStatus; latency_ms: number; detail: string | null }>;
+  services: Record<'osrm' | 'open_meteo' | 'geocoding', { status: ServiceStatus; latency_ms: number; detail: string | null }>;
   checked_at: string;
 }
 

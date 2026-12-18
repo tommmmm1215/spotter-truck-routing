@@ -196,15 +196,41 @@ def test_geocode_parses_coordinates_without_network(client):
     assert res.json()["results"][0]["lat"] == pytest.approx(41.8781)
 
 
+def test_geocode_falls_back_to_open_meteo_when_photon_is_refused(client, monkeypatch):
+    calls = []
+
+    def fake_get_json(service, url, params=None, timeout=15.0, allow_client_errors=False):
+        calls.append(service)
+        if service == "photon":
+            raise UpstreamUnavailable("photon", "photon is unreachable")
+        assert params["name"] == "Denver"  # "Denver, CO" -> name only
+        return {"results": [{"name": "Denver", "admin1": "Colorado", "country_code": "US", "latitude": 39.73915, "longitude": -104.9847}]}
+
+    monkeypatch.setattr(geocoding, "get_json", fake_get_json)
+    res = client.get("/api/geocode/", {"q": "Denver, CO"})
+    assert res.status_code == 200
+    assert res.json()["results"][0]["label"] == "Denver, Colorado, US"
+
+    # Photon is skipped for a while after it fails.
+    client.get("/api/geocode/", {"q": "Denver"})
+    assert calls == ["photon", "open_meteo_geocoding", "open_meteo_geocoding"]
+
+
+def test_geocode_uses_photon_when_it_answers(monkeypatch):
+    feature = {"geometry": {"coordinates": [-96.8, 32.78]}, "properties": {"name": "Dallas", "state": "Texas", "countrycode": "us"}}
+    monkeypatch.setattr(geocoding, "get_json", lambda service, *a, **k: {"features": [feature, feature]})
+    assert geocoding.search("Dallas") == [{"label": "Dallas, Texas, US", "lat": 32.78, "lon": -96.8}]
+
+
 def test_health_reports_each_service(client, monkeypatch):
     from routing_engine.services import health
 
-    monkeypatch.setattr(health, "CHECKS", {"osrm": lambda: None, "open_meteo": lambda: None, "photon": lambda: None})
+    monkeypatch.setattr(health, "CHECKS", {"osrm": lambda: None, "open_meteo": lambda: None, "geocoding": lambda: None})
     res = client.get("/api/health/", {"fresh": "1"})
     assert res.status_code == 200
     data = res.json()
     assert data["status"] == "ok"
-    assert set(data["services"]) == {"osrm", "open_meteo", "photon"}
+    assert set(data["services"]) == {"osrm", "open_meteo", "geocoding"}
 
 
 def test_highway_segments_skip_short_streets_and_keep_driving_order():
