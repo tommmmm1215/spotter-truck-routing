@@ -1,8 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import CheckpointsTable from './components/checkpoints/CheckpointsTable';
-import TimelineDock from './components/dock/TimelineDock';
 import HelpModal from './components/layout/HelpModal';
+import Logbook from './components/logbook/Logbook';
 import Navbar, { type Tab } from './components/layout/Navbar';
+import MapKey from './components/map/MapKey';
 import MapView, { type CheckpointRef, type Insets, type LayerToggles } from './components/map/MapView';
 import ParamsPanel from './components/params/ParamsPanel';
 import ResultsPanel from './components/results/ResultsPanel';
@@ -12,11 +13,17 @@ import { useTheme } from './hooks/useTheme';
 import { ApiError, api } from './lib/api';
 import type { Analysis, AnalyzeRequest, Metric } from './types';
 
-const GAP = 12;
-const SIDEBAR_W = 344;
-const DOCK_H = 70;
+/**
+ * Layout: two columns (words on the left, pictures on the right) and two rows. The sidebar sits
+ * above the log's route labels and the map above the log's hour grid, so the log's time axis
+ * starts exactly where the map does. Panels are flush and ruled, not cards floating on the map.
+ */
+const COLUMN_W = 320;
+const EDGE = 12;
 /** Width reserved on the right for the map's icon toolbar, so fitted routes never sit under it. */
 const CONTROLS_W = 48;
+/** Height of the map key in the bottom-left corner of the map. */
+const KEY_H = 92;
 
 export default function App() {
   const { theme, setTheme } = useTheme();
@@ -65,14 +72,14 @@ export default function App() {
     setFocus({ ...ref, nonce: Date.now() });
   }, []);
 
+  const showForm = editing || !analysis;
   const sidebarVisible = !mapOnly && tab === 'dispatch';
-  const left = sidebarVisible ? SIDEBAR_W + GAP * 2 : GAP;
+  const logVisible = sidebarVisible && !!analysis && !showForm;
   const insets: Insets = useMemo(
-    () => ({ top: GAP, left, right: CONTROLS_W + GAP, bottom: analysis ? DOCK_H + GAP * 2 : GAP }),
-    [left, analysis],
+    () => ({ top: EDGE, left: EDGE, right: CONTROLS_W + EDGE, bottom: analysis ? KEY_H + EDGE * 2 : EDGE }),
+    [analysis],
   );
   const checkpointCount = analysis?.routes.reduce((n, r) => n + r.checkpoints.length, 0) ?? 0;
-  const showForm = editing || !analysis;
 
   return (
     <div className="flex h-full flex-col">
@@ -90,51 +97,53 @@ export default function App() {
       />
 
       <main className="relative min-h-0 flex-1 overflow-hidden">
-        <MapView
-          theme={theme}
-          analysis={analysis}
-          selectedRouteId={selectedRouteId}
-          onSelectRoute={setSelectedRouteId}
-          metric={metric}
-          layers={layers}
-          onLayersChange={setLayers}
-          highlight={highlight}
-          focus={focus}
-          insets={insets}
-        />
-
-        <aside
-          className="panel absolute z-10 overflow-hidden transition-transform duration-300"
-          style={{ top: GAP, bottom: GAP, left: GAP, width: SIDEBAR_W, transform: sidebarVisible ? 'none' : `translateX(-${SIDEBAR_W + GAP * 2}px)` }}
-          aria-hidden={!sidebarVisible}
+        <div
+          className="grid h-full"
+          style={{ gridTemplateColumns: `${sidebarVisible ? COLUMN_W : 0}px minmax(0, 1fr)`, gridTemplateRows: 'minmax(0, 1fr) auto' }}
         >
-          {/* The form stays mounted so its values survive a trip to the results view. */}
-          <div className={showForm ? 'h-full' : 'hidden'}>
-            <ParamsPanel loading={loading} error={error} onAnalyze={analyze} onBack={analysis ? () => setEditing(false) : undefined} />
-          </div>
-          {!showForm && analysis && (
-            <ResultsPanel
+          <aside
+            className={`min-h-0 overflow-hidden bg-panel ${sidebarVisible ? 'border-r border-line' : ''}`}
+            style={{ gridColumn: 1, gridRow: 1 }}
+            aria-hidden={!sidebarVisible}
+          >
+            {/* The form stays mounted so its values survive a trip to the results view. */}
+            <div className={showForm ? 'h-full' : 'hidden'}>
+              <ParamsPanel loading={loading} error={error} onAnalyze={analyze} onBack={analysis ? () => setEditing(false) : undefined} />
+            </div>
+            {!showForm && analysis && (
+              <ResultsPanel
+                analysis={analysis}
+                selectedRouteId={selectedRouteId}
+                onHoverCheckpoint={setHighlight}
+                onLocateCheckpoint={locate}
+                onEdit={() => setEditing(true)}
+                onOpenTable={() => setTab('checkpoints')}
+              />
+            )}
+          </aside>
+
+          <section className="relative min-h-0" style={{ gridColumn: 2, gridRow: 1 }}>
+            <MapView
+              theme={theme}
               analysis={analysis}
               selectedRouteId={selectedRouteId}
               onSelectRoute={setSelectedRouteId}
-              onHoverCheckpoint={setHighlight}
-              onLocateCheckpoint={locate}
-              onEdit={() => setEditing(true)}
-              onOpenTable={() => setTab('checkpoints')}
+              metric={metric}
+              layers={layers}
+              onLayersChange={setLayers}
+              highlight={highlight}
+              focus={focus}
+              insets={insets}
             />
-          )}
-        </aside>
+            {analysis && layers.heatmap && <MapKey metric={metric} onMetricChange={setMetric} rules={analysis.rules} theme={theme} />}
+          </section>
 
-        {analysis && tab === 'dispatch' && (
-          <TimelineDock
-            analysis={analysis}
-            selectedRouteId={selectedRouteId}
-            metric={metric}
-            onMetricChange={setMetric}
-            theme={theme}
-            style={{ left, right: GAP, bottom: GAP, height: DOCK_H }}
-          />
-        )}
+          {logVisible && (
+            <div style={{ gridColumn: '1 / -1', gridRow: 2 }}>
+              <Logbook analysis={analysis} selectedRouteId={selectedRouteId} onSelectRoute={setSelectedRouteId} gutter={COLUMN_W} />
+            </div>
+          )}
+        </div>
 
         {tab === 'checkpoints' && (
           <div className="absolute inset-0 z-20 bg-canvas">

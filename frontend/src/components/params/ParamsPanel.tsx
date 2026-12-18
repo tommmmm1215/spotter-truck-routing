@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, ArrowUpDown, Info, Loader2 } from 'lucide-react';
 import { memo, useState, type FormEvent } from 'react';
-import { localInputToIso, localTzLabel, toLocalInput } from '../../lib/format';
+import { localInputToIso, localTzLabel, toLocalInput, tzShort } from '../../lib/format';
 import type { AnalyzeRequest, Place } from '../../types';
 import Segmented from '../ui/Segmented';
 import PlaceInput, { type PlaceValue } from './PlaceInput';
@@ -132,7 +132,11 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
         <div>
           <div className="flex items-baseline justify-between">
             <label className="label" htmlFor="departure">
-              Departure <span className="font-normal text-ink-3"><Sep />{localTzLabel(departure ? new Date(departure) : new Date())}</span>
+              Departure{' '}
+              <span className="font-normal text-ink-3" title={localTzLabel(departure ? new Date(departure) : new Date())}>
+                <Sep />
+                {tzShort(departure ? new Date(departure) : new Date())}
+              </span>
             </label>
             <button type="button" className="text-[11px] font-bold text-accent-text underline-offset-2 hover:underline" onClick={() => setDeparture(toLocalInput(new Date()))}>
               Now
@@ -186,7 +190,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <span className="label !mb-0">Checkpoint every</span>
+          <span className="label !mb-0 whitespace-nowrap">Sample every</span>
           <Segmented
             ariaLabel="Checkpoint interval"
             size="sm"

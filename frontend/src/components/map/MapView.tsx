@@ -322,6 +322,9 @@ export default function MapView(props: Props) {
     const map = mapRef.current;
     const { analysis: a, insets: pad } = latest.current;
     if (!map) return;
+    // The trip log opens with the results and shrinks the map's grid cell in the same commit;
+    // measure now rather than wait for the ResizeObserver, or the fit uses the old size.
+    map.resize();
     const padding = { top: pad.top + 30, right: pad.right + 40, bottom: pad.bottom + 30, left: pad.left + 40 };
     if (a) map.fitBounds(boundsOf(a), { padding, duration: animate ? 700 : 0, maxZoom: 11 });
     else map.fitBounds(US_BOUNDS, { padding, duration: animate ? 700 : 0 });

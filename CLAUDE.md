@@ -92,5 +92,9 @@ Frontend `frontend/src/`:
   colours are for fills, lines and the map. Keyboard focus uses the global `:focus-visible` ring.
   Inline separators use `<Sep />` (`.sep` in HTML strings), not a `·` character.
 - Every badge or alert must derive from API data. No hard-coded status strings.
-- Layout must work at a 1366×640 viewport: one left sidebar (form, or results after analysis), an icon
-  toolbar on the map, and a one-row dock. The map is the hero, so don't add a second side panel or floating cards over it.
+- Layout (`App.tsx`) is a ruled grid, not cards floating on the map: column 1 (320 px) holds words, column 2
+  pictures. Row 1 = sidebar | map; row 2 = the trip log (`components/logbook`), whose route labels sit under the
+  sidebar and whose hour axis starts where the map does. Keep that alignment. The only box on the map is the
+  map key (bottom-left) and the icon toolbar. Must work at 1366×640.
+- The trip log draws each route on five tier lanes (No Travel on top) with a step line, so tier reads from
+  position as well as colour. Hour ownership is half-way between checkpoints, as in `checkpointAt`.

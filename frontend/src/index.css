@@ -153,42 +153,13 @@ body {
 }
 .maplibregl-ctrl-attrib a { color: var(--text-2) !important; }
 
-/*
- * The forecast slider is drawn as a road: asphalt with a dashed yellow centre line, painted by
- * the dock underneath a transparent range track. The thumb is a yellow sign disc.
- */
-.timeline {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  height: 22px;
-  cursor: pointer;
+/* Trip log (components/logbook): hours after arrival are hatched, like the unused part of a log sheet. */
+.log-hatch {
+  background: repeating-linear-gradient(135deg, var(--panel-border) 0 1px, transparent 1px 6px);
 }
-.timeline::-webkit-slider-runnable-track { height: 22px; background: transparent; }
-.timeline::-moz-range-track { height: 22px; background: transparent; }
-.timeline::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 1px;
-  border-radius: 999px;
-  background: var(--accent);
-  border: 3px solid #17191c;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-}
-.timeline::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  background: var(--accent);
-  border: 3px solid #17191c;
-}
-.timeline:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 6px; }
-
-.road {
-  background:
-    repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 20px) center / 100% 2px no-repeat,
-    var(--asphalt);
+.log-scrubber:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

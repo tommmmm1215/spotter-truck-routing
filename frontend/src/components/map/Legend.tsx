@@ -10,7 +10,7 @@ import { TierGlyph } from '../ui/TierBadge';
 export default function Legend({ metric, rules, theme }: { metric: Metric; rules: Rules; theme: Theme }) {
   if (metric === 'risk') {
     return (
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1" aria-label="Risk tier legend">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1" aria-label="Risk tier legend">
         {TIER_LABELS.map((label, tier) => (
           <span key={label} className="inline-flex items-center gap-1 whitespace-nowrap text-[10.5px] font-semibold text-ink-2">
             <TierGlyph tier={tier as 0 | 1 | 2 | 3 | 4} size={9} />

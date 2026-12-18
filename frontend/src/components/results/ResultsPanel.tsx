@@ -6,13 +6,11 @@ import type { CheckpointRef } from '../map/MapView';
 import AdvisoryCard from './AdvisoryCard';
 import CheckpointList from './CheckpointList';
 import RouteDetails from './RouteDetails';
-import RouteRow from './RouteRow';
 import Sep from '../ui/Sep';
 
 interface Props {
   analysis: Analysis;
   selectedRouteId: string | null;
-  onSelectRoute: (id: string) => void;
   onHoverCheckpoint: (ref: CheckpointRef | null) => void;
   onLocateCheckpoint: (ref: CheckpointRef) => void;
   onEdit: () => void;
@@ -21,7 +19,7 @@ interface Props {
 
 const city = (label: string) => label.split(',')[0];
 
-function ResultsPanel({ analysis, selectedRouteId, onSelectRoute, onHoverCheckpoint, onLocateCheckpoint, onEdit, onOpenTable }: Props) {
+function ResultsPanel({ analysis, selectedRouteId, onHoverCheckpoint, onLocateCheckpoint, onEdit, onOpenTable }: Props) {
   const selected = analysis.routes.find((r) => r.id === selectedRouteId) ?? analysis.routes[0];
   const q = analysis.query;
   const hazards = selected.checkpoints.filter((cp) => (cp.risk?.final_risk_tier ?? 0) >= 1 || cp.risk == null);
@@ -53,13 +51,7 @@ function ResultsPanel({ analysis, selectedRouteId, onSelectRoute, onHoverCheckpo
         <AdvisoryCard advisory={analysis.advisory} notice={analysis.notice} />
       </div>
 
-      <section className="space-y-2 px-4 pt-3" aria-label="Route options">
-        {analysis.routes.map((r) => (
-          <RouteRow key={r.id} route={r} selected={r.id === selected.id} onSelect={onSelectRoute} />
-        ))}
-      </section>
-
-      <section className="mx-4 mt-4 border-t border-line pt-3" aria-label={`Route #${selected.rank} details`}>
+      <section className="mx-4 mt-3 border-t border-line pt-3" aria-label={`Route #${selected.rank} details`}>
         <h3 className="mb-2 flex items-center gap-2 text-[12px] font-black uppercase tracking-[0.06em]">
           <span className="num flex h-5 w-5 items-center justify-center rounded-[3px] pt-0.5 text-[11px] text-white" style={{ background: `var(--route-${selected.rank})` }}>
             {selected.rank}

@@ -35,9 +35,11 @@ const tzNameFmt = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' });
 export const fmtLocal = (d: Date | string) => localFmt.format(new Date(d));
 export const fmtUtc = (d: Date | string) => `${utcFmt.format(new Date(d))} UTC`;
 
+/** Short zone name at a given instant, e.g. "GMT-3" or "CST". */
+export const tzShort = (at: Date = new Date()) => tzNameFmt.formatToParts(at).find((p) => p.type === 'timeZoneName')?.value ?? '';
+
 export function localTzLabel(at: Date = new Date()): string {
-  const short = tzNameFmt.formatToParts(at).find((p) => p.type === 'timeZoneName')?.value ?? '';
-  return `${LOCAL_TZ.replace(/_/g, ' ')} (${short})`;
+  return `${LOCAL_TZ.replace(/_/g, ' ')} (${tzShort(at)})`;
 }
 
 export const fmtNum = (v: number | null | undefined, digits = 0, unit = '') =>

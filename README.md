@@ -26,8 +26,8 @@ It never substitutes fake weather.
 | Weather every 10 / 25 / 50 mi at each checkpoint's ETA | `services/geo.py` (sampling, ETA) + `services/weather.py` (sampling the forecast at the ETA) |
 | Risk from the rule table + load rules | `services/risk.py` (pure, exhaustively tested) |
 | Recommend the best route | `services/ranking.py`, with a reason generated from the real comparison |
-| Routes, checkpoints, risk, ETAs, summaries on a map | MapLibre map: route lines with a hover summary (distance, time, arrival, peak and average risk, miles per tier), checkpoints coloured by tier with ETA popups, and a card on the truck marker with wind, rain and snow at the slider hour. Sidebar: peak wind/rain/snow per route with their tiers, wind/rain/snow per checkpoint, route rows and the **Weather Checkpoints** table |
-| Weather heatmap along the corridor, 0–48 h slider | Corridor grid from the API; the browser blends hourly values with no requests per tick |
+| Routes, checkpoints, risk, ETAs, summaries on a map | MapLibre map: route lines with a hover summary (distance, time, arrival, peak and average risk, miles per tier), checkpoints coloured by tier with ETA popups, and a card on the truck marker with wind, rain and snow at the log hour. Sidebar: peak wind/rain/snow per route with their tiers and wind/rain/snow per checkpoint. **Trip log** under the map: every route over 0–48 h with the tier the truck meets at each hour. Plus the **Weather Checkpoints** table |
+| Weather heatmap along the corridor, 0–48 h slider | Corridor grid from the API, scrubbed from the trip log (drag, click or arrow keys); the browser blends hourly values with no requests per tick |
 
 ## Architecture
 
@@ -37,7 +37,7 @@ React + TypeScript (Vite, Tailwind, MapLibre GL)              Django + DRF (stat
 │ ParamsPanel ─ PlaceInput ─ presets   │ ────────────────────────────▶ │ serializers.py   validate inputs (400)   │
 │ MapView     ─ routes, checkpoints,   │                               │ analysis.py      orchestrates:           │
 │               heatmap, truck marker  │ ◀──────────────────────────── │   geocoding.py   Photon → Open-Meteo     │
-│ TimelineDock (0–48 h, play/pause)    │   routes + checkpoints +      │   routing.py     OSRM, 3 distinct routes │
+│ Logbook (routes × 0–48 h, scrubber)  │   routes + checkpoints +      │   routing.py     OSRM, 3 distinct routes │
 │ ResultsPanel / CheckpointsTable      │   ranking + heatmap grid      │   geo.py         Haversine, ETAs         │
 └──────────────────────────────────────┘                               │   weather.py     Open-Meteo, batched     │
             GET /api/geocode/?q=   GET /api/health/                    │   risk.py        tiers + load rules      │
@@ -133,11 +133,11 @@ Travel miles, it reads *"Best available — No Travel advisory active"*.
 - `risk_score` is continuous, and its integer part always equals the tier.
 - The browser blends the two surrounding hours for any slider position and pushes ~300 points to a
   MapLibre `heatmap` layer with `setData`, once per animation frame. Scrubbing makes **no HTTP
-  requests**, and the slider value lives outside React state, so only the dock re-renders.
+  requests**, and the hour lives outside React state, so only the log's playhead and readouts re-render.
 - The kernel radius follows the grid spacing at every zoom, and the intensity is normalised
   (`layers.ts`), so colour reflects the value rather than the point density.
 - Colour stops sit on the rule thresholds, and each tier keeps its own hue.
-- The selected route's truck marker moves with the slider.
+- The selected route's truck marker moves with the log's playhead.
 
 ## API
 
@@ -227,10 +227,10 @@ backend/
     services/             analysis, routing, geo, weather, risk, ranking, heatmap, geocoding, health, http, units
     tests/                risk boundaries, load rules, units, ETA sampling, weather timing, ranking, API
 frontend/src/
-  components/map/         MapView (single map instance), layers, popup, icon toolbar
-  components/dock/        one-row dock: play/pause, 0–48 h slider with the truck's exposure, heatmap metric + legend
+  components/map/         MapView (single map instance), layers, popup, icon toolbar, map key (heatmap metric + legend)
+  components/logbook/     trip log: one row per route over 0–48 h (five tier lanes, like a driver's log), playhead scrubber
   components/params/      route parameters form, place autocomplete
-  components/results/     trip summary, advisory, compact route rows, selected-route details, checkpoints to watch
+  components/results/     trip summary, advisory, selected-route details, checkpoints to watch
   components/layout/      navbar, service-health popover, help
   components/checkpoints/ Weather Checkpoints table
   lib/                    API client, palette, risk helpers, formatting
