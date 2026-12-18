@@ -1,0 +1,210 @@
+@import 'maplibre-gl/dist/maplibre-gl.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens. Light is the default; dark overrides via [data-theme="dark"]. */
+:root {
+  color-scheme: light;
+  --canvas: #faf8f5;
+  --panel: #ffffff;
+  --panel-border: #e6e1d8;
+  --panel-shadow: 0 8px 24px rgba(28, 32, 38, 0.06);
+  --input: #f7f5f0;
+  --hover: #f1eee8;
+  --text: #1c2026;
+  --text-2: #646b75;
+  --text-3: #8b929c;
+
+  --coral: #e85535;
+  --coral-hover: #d44627;
+  --coral-soft: #fdece8;
+
+  --route-1: #16a34a;
+  --route-2: #0284c7;
+  --route-3: #d97706;
+
+  --tier-0: #059669;
+  --tier-1: #ca8a04;
+  --tier-2: #ea580c;
+  --tier-3: #dc2626;
+  --tier-4: #991b1b;
+  --tier-na: #9ca3af;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #11141a;
+  --panel: #1a1f29;
+  --panel-border: #2a3140;
+  --panel-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --input: #222834;
+  --hover: #252c39;
+  --text: #f1f5f9;
+  --text-2: #94a3b8;
+  --text-3: #6b778a;
+
+  --coral-soft: rgba(232, 85, 53, 0.14);
+
+  --route-1: #22c55e;
+  --route-2: #38bdf8;
+  --route-3: #f59e0b;
+
+  --tier-0: #34d399;
+  --tier-1: #facc15;
+  --tier-2: #fb923c;
+  --tier-3: #ef4444;
+  --tier-4: #f43f5e;
+  --tier-na: #64748b;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border bg-panel border-line;
+    box-shadow: var(--panel-shadow);
+  }
+  .field {
+    @apply w-full rounded-xl border border-line bg-input px-3 py-2.5 text-sm text-ink outline-none transition;
+    @apply placeholder:text-ink-3 focus:border-coral focus:ring-2 focus:ring-coral/20;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold text-ink-2;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--panel-border) transparent;
+  }
+}
+
+/* MapLibre popups and controls, restyled to match the panels. */
+.maplibregl-popup-content {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  box-shadow: var(--panel-shadow);
+  padding: 12px 14px;
+  font-family: inherit;
+}
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--panel); }
+.maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--panel); }
+.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--panel); }
+.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--panel); }
+.maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--panel) 80%, transparent) !important;
+  color: var(--text-2);
+  font-size: 10px;
+}
+.maplibregl-ctrl-attrib a { color: var(--text-2) !important; }
+
+/* Range input used by the forecast dock. */
+.timeline {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 22px;
+  cursor: pointer;
+}
+.timeline::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--input);
+}
+.timeline::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--input);
+}
+.timeline::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 999px;
+  background: var(--coral);
+  border: 3px solid var(--panel);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.timeline::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--coral);
+  border: 3px solid var(--panel);
+}
+.timeline--clear::-webkit-slider-runnable-track { background: transparent; }
+.timeline--clear::-moz-range-track { background: transparent; }
+.timeline:focus-visible { outline: 2px solid var(--coral); outline-offset: 4px; border-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* HTML markers: origin (A), destination (B) and the truck position for the forecast hour. */
+.endpoint {
+  z-index: 2;
+  display: flex;
+  height: 28px;
+  width: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 3px solid var(--panel);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.endpoint-a { background: var(--coral); color: #fff; }
+.endpoint-b { background: var(--text); color: var(--panel); }
+.truck {
+  position: relative;
+  z-index: 1;
+  height: 18px;
+  width: 18px;
+  border-radius: 999px;
+  background: var(--route-color, var(--coral));
+  border: 3px solid var(--panel);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--route-color, var(--coral)) 30%, transparent), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Weather the truck meets at the forecast hour; rides to the right of the truck marker. */
+.truck-card {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 6px 9px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--panel-shadow);
+  font-size: 11px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.truck-card:empty { display: none; }
