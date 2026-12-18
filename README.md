@@ -147,6 +147,11 @@ Travel miles, it reads *"Best available — No Travel advisory active"*.
 | `GET` | `/api/geocode/?q=` | Photon suggestions, Open-Meteo place search if Photon is unreachable; `lat, lon` is parsed locally |
 | `POST` | `/api/routes/analyze/` | Full analysis (routes, checkpoints, ranking, advisory, heatmap, rules) |
 
+If the server cannot reach Open-Meteo (it refuses some shared cloud IPs, Render's free tier among them),
+`/analyze/` answers `503 forecasts_required` with the exact Open-Meteo requests it needs. The browser makes
+them directly and resends the analysis with the raw responses in `forecasts`. The server parses and scores
+them exactly like its own fetch. Nothing is synthesised: if neither side reaches Open-Meteo, the request fails.
+
 ```json
 POST /api/routes/analyze/
 {
@@ -183,7 +188,7 @@ npm run dev
 
 There is no database and no migrations.
 
-**Tests:** `cd backend && pytest` (125 tests, no network: every upstream is mocked).
+**Tests:** `cd backend && pytest` (128 tests, no network: every upstream is mocked).
 **Type-check:** `cd frontend && npm run typecheck`.
 
 ## Deploy

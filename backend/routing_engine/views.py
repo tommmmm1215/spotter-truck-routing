@@ -35,6 +35,7 @@ class AnalyzeRoutesView(APIView):
                 departure_utc=data["departure_time"],
                 load_weight_lb=data["load_weight_lb"],
                 checkpoint_interval_miles=data["checkpoint_interval_miles"],
+                forecasts=data.get("forecasts"),
             )
         )
         return Response(result)

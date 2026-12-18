@@ -26,5 +26,7 @@ def api_exception_handler(exc, context):
     body = {"error": getattr(exc, "default_code", "error"), "detail": str(getattr(exc, "detail", exc))}
     if isinstance(exc, UpstreamError):
         body["service"] = exc.service
+    if hasattr(exc, "forecast_request"):
+        body["forecast_request"] = exc.forecast_request
     response.data = body
     return response

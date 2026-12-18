@@ -51,7 +51,7 @@ def fake_option(offset: float, hours: float) -> RouteOption:
     )
 
 
-def windy_series(points, start, end):
+def windy_series(points, start, end, relayed=None):
     """Every location: 50 mph sustained wind, dry."""
     n = int((end - start).total_seconds() // 3600) + 1
     s = HourlySeries(start=start, wind=[50.0] * n, gust=[65.0] * n, rain=[0.0] * n, snow=[0.0] * n, temp=[20.0] * n, code=[3] * n)
@@ -252,6 +252,68 @@ def test_upstream_errors_carry_the_services_own_reason(monkeypatch):
     monkeypatch.setattr(http, "session", lambda: FakeSession())
     with pytest.raises(UpstreamUnavailable, match="Minutely API request limit exceeded"):
         http.get_json("open_meteo", "https://example.invalid")
+
+
+def _open_meteo_location(start, hours, wind=50.0):
+    return {
+        "hourly_units": {"wind_speed_10m": "mp/h", "wind_gusts_10m": "mp/h", "rain": "inch", "showers": "inch", "snowfall": "inch"},
+        "hourly": {
+            "time": [start.strftime("%Y-%m-%dT%H:%M")],  # the browser may send only the first stamp
+            "wind_speed_10m": [wind] * hours,
+            "wind_gusts_10m": [wind + 10] * hours,
+            "rain": [0.0] * hours,
+            "showers": [0.0] * hours,
+            "snowfall": [0.0] * hours,
+            "temperature_2m": [30] * hours,
+            "weather_code": [3] * hours,
+        },
+    }
+
+
+class TestForecastRelay:
+    """Open-Meteo refuses the server: the browser fetches and relays the forecasts."""
+
+    def test_unreachable_open_meteo_asks_the_client_to_fetch(self, client, monkeypatch):
+        monkeypatch.setattr(analysis, "build_routes", lambda o, d: ([fake_option(0, 16)], None))
+
+        def refused(service, *a, **k):
+            raise UpstreamUnavailable(service, f"{service} rate limit reached: Minutely API request limit exceeded")
+
+        monkeypatch.setattr(weather, "get_json", refused)
+        res = client.post("/api/routes/analyze/", body(), format="json")
+        assert res.status_code == 503
+        data = res.json()
+        assert data["error"] == "forecasts_required"
+        chunks = data["forecast_request"]["chunks"]
+        assert chunks and all(len(c["cells"]) == len(c["params"]["latitude"].split(",")) for c in chunks)
+        assert chunks[0]["params"]["wind_speed_unit"] == "mph"
+
+    def test_relayed_forecasts_complete_the_analysis_without_server_fetch(self, client, monkeypatch):
+        monkeypatch.setattr(analysis, "build_routes", lambda o, d: ([fake_option(0, 16)], None))
+
+        def refused(service, *a, **k):
+            raise UpstreamUnavailable(service, "unreachable")
+
+        monkeypatch.setattr(weather, "get_json", refused)
+        ask = client.post("/api/routes/analyze/", body(), format="json").json()
+        cells, locations = [], []
+        for chunk in ask["forecast_request"]["chunks"]:
+            start = datetime.fromisoformat(chunk["params"]["start_hour"])
+            end = datetime.fromisoformat(chunk["params"]["end_hour"])
+            hours = int((end - start).total_seconds() // 3600) + 1
+            cells += chunk["cells"]
+            locations += [_open_meteo_location(start, hours) for _ in chunk["cells"]]
+
+        res = client.post("/api/routes/analyze/", body(forecasts={"cells": cells, "locations": locations}), format="json")
+        assert res.status_code == 200, res.json()
+        cp = res.json()["routes"][0]["checkpoints"][1]
+        assert cp["weather"]["wind_mph"] == 50.0
+        assert cp["risk"]["final_risk_tier"] == 4  # 50 mph and 42,000 lb
+
+    def test_malformed_relay_is_a_400(self, client, monkeypatch):
+        monkeypatch.setattr(analysis, "build_routes", lambda o, d: ([fake_option(0, 16)], None))
+        res = client.post("/api/routes/analyze/", body(forecasts={"cells": [[1, 2]], "locations": []}), format="json")
+        assert res.status_code == 400
 
 
 def test_health_answers_even_when_a_service_hangs(client, monkeypatch):

@@ -9,6 +9,11 @@ Time semantics (Open-Meteo docs):
 
 Missing values are never replaced by zero. A gap of up to two hours is filled from the
 nearest valid neighbours (`interpolated`); anything else is `unavailable`.
+
+Browser relay: Open-Meteo refuses some shared cloud IPs (Render's free tier among them).
+When the server cannot fetch, it answers 503 `forecasts_required` with the exact requests to
+make; the browser sends them to Open-Meteo itself and posts the raw responses back. They go
+through the same parsing, unit checks and sampling as a server-side fetch.
 """
 
 from __future__ import annotations
@@ -22,6 +27,8 @@ from typing import Literal, Optional, Sequence
 
 from django.conf import settings
 from django.core.cache import cache
+
+from rest_framework import status as http_status
 
 from .http import UpstreamError, get_json
 from .units import UnitError, convert_series, converter_for
@@ -44,6 +51,8 @@ MAX_FILL_GAP_HOURS = 2
 # Points are snapped to a grid before fetching so nearby checkpoints share one forecast.
 # The grid coarsens when a request would exceed this many distinct locations.
 MAX_LOCATIONS = 450
+DOWN_KEY = "open_meteo:down"
+DOWN_TTL = 5 * 60
 
 Status = Literal["ok", "interpolated", "unavailable"]
 Series = list[Optional[float]]
@@ -183,8 +192,23 @@ def _parse_location(payload: dict, start: datetime) -> HourlySeries:
     )
 
 
-def _fetch_chunk(cells: Sequence[tuple[float, float]], start: datetime, end: datetime) -> list[HourlySeries]:
-    params = {
+class ForecastsRequired(UpstreamError):
+    """The server could not reach Open-Meteo; the client may fetch these requests and resend."""
+
+    status_code = http_status.HTTP_503_SERVICE_UNAVAILABLE
+    default_code = "forecasts_required"
+
+    def __init__(self, cells: Sequence[tuple[float, float]], start: datetime, end: datetime, reason: str):
+        super().__init__("open_meteo", f"The server cannot reach Open-Meteo ({reason}). Fetch the forecasts and resend.")
+        chunks = [cells[i : i + CHUNK_SIZE] for i in range(0, len(cells), CHUNK_SIZE)]
+        self.forecast_request = {
+            "url": settings.OPEN_METEO_URL,
+            "chunks": [{"cells": [list(c) for c in chunk], "params": chunk_params(chunk, start, end)} for chunk in chunks],
+        }
+
+
+def chunk_params(cells: Sequence[tuple[float, float]], start: datetime, end: datetime) -> dict:
+    return {
         "latitude": ",".join(f"{lat:.3f}" for lat, _ in cells),
         "longitude": ",".join(f"{lon:.3f}" for _, lon in cells),
         "hourly": ",".join(HOURLY_VARIABLES),
@@ -195,6 +219,10 @@ def _fetch_chunk(cells: Sequence[tuple[float, float]], start: datetime, end: dat
         "start_hour": start.strftime("%Y-%m-%dT%H:%M"),
         "end_hour": end.strftime("%Y-%m-%dT%H:%M"),
     }
+
+
+def _fetch_chunk(cells: Sequence[tuple[float, float]], start: datetime, end: datetime) -> list[HourlySeries]:
+    params = chunk_params(cells, start, end)
     url = settings.OPEN_METEO_URL
     if settings.OPEN_METEO_API_KEY:
         params["apikey"] = settings.OPEN_METEO_API_KEY
@@ -215,31 +243,58 @@ def snap(points: Sequence[tuple[float, float]]) -> tuple[list[tuple[float, float
         resolution *= 2
 
 
+def _parse_relayed(relayed: dict, start: datetime) -> dict[tuple[float, float], HourlySeries]:
+    """Forecasts the browser fetched: {"cells": [[lat, lon], ...], "locations": [<Open-Meteo location>, ...]}."""
+    cells, locations = relayed.get("cells"), relayed.get("locations")
+    if not isinstance(cells, list) or not isinstance(locations, list) or len(cells) != len(locations):
+        raise UpstreamError("open_meteo", "Relayed forecasts must pair each cell with one location", status_code=400)
+    try:
+        return {(round(float(c[0]), 3), round(float(c[1]), 3)): _parse_location(loc, start) for c, loc in zip(cells, locations)}
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        raise UpstreamError("open_meteo", f"Relayed forecast is malformed: {exc}", status_code=400) from exc
+
+
 def fetch_hourly(
-    points: Sequence[tuple[float, float]], start: datetime, end: datetime
+    points: Sequence[tuple[float, float]], start: datetime, end: datetime, relayed: Optional[dict] = None
 ) -> list[HourlySeries]:
     """Hourly series for each (lat, lon) point, covering [start, end] UTC (inclusive)."""
     if not points:
         return []
     cells, _ = snap(points)
     window = f"{start:%Y%m%d%H}-{end:%Y%m%d%H}"
-    by_cell: dict[tuple[float, float], HourlySeries] = {}
+    by_cell: dict[tuple[float, float], HourlySeries] = _parse_relayed(relayed, start) if relayed else {}
     missing: list[tuple[float, float]] = []
     for cell in dict.fromkeys(cells):
+        if cell in by_cell:
+            continue
         hit = cache.get(f"om:{cell[0]:.3f},{cell[1]:.3f}:{window}")
         if hit is not None:
             by_cell[cell] = hit
         else:
             missing.append(cell)
 
+    # The browser relay needs every cell, not only this process's cache misses:
+    # the retry may land on another worker with a different cache.
+    relay_possible = not relayed and not settings.OPEN_METEO_API_KEY
+    if missing and relay_possible and cache.get(DOWN_KEY):
+        raise ForecastsRequired(list(dict.fromkeys(cells)), start, end, cache.get(DOWN_KEY))
+
     chunks = [missing[i : i + CHUNK_SIZE] for i in range(0, len(missing), CHUNK_SIZE)]
     if chunks:
         logger.info("Open-Meteo: %d locations in %d request(s)", len(missing), len(chunks))
-        with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, len(chunks))) as pool:
-            for chunk, results in zip(chunks, pool.map(lambda c: _fetch_chunk(c, start, end), chunks)):
-                for cell, series in zip(chunk, results):
-                    by_cell[cell] = series
-                    cache.set(f"om:{cell[0]:.3f},{cell[1]:.3f}:{window}", series, CACHE_TTL)
+        try:
+            with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, len(chunks))) as pool:
+                for chunk, results in zip(chunks, pool.map(lambda c: _fetch_chunk(c, start, end), chunks)):
+                    for cell, series in zip(chunk, results):
+                        by_cell[cell] = series
+        except UpstreamError as exc:
+            if not relay_possible:
+                raise
+            cache.set(DOWN_KEY, str(exc.detail), DOWN_TTL)
+            raise ForecastsRequired(list(dict.fromkeys(cells)), start, end, str(exc.detail)) from exc
+
+    for cell, series in by_cell.items():
+        cache.set(f"om:{cell[0]:.3f},{cell[1]:.3f}:{window}", series, CACHE_TTL)
 
     return [by_cell[cell] for cell in cells]
 

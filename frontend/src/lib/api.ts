@@ -1,4 +1,4 @@
-import type { Analysis, AnalyzeRequest, Health, Place } from '../types';
+import type { Analysis, AnalyzeRequest, ForecastRequest, Health, Place, RelayedForecasts } from '../types';
 
 const BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
@@ -8,6 +8,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly fields?: Record<string, string[]>,
     readonly service?: string,
+    readonly body?: { error?: string; forecast_request?: ForecastRequest },
   ) {
     super(message);
   }
@@ -28,9 +29,53 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     const fields = body?.fields as Record<string, string[]> | undefined;
     const fieldMsg = fields ? Object.entries(fields).map(([k, v]) => `${k}: ${[v].flat().join(' ')}`).join(' · ') : '';
-    throw new ApiError(fieldMsg || body?.detail || `Request failed (${res.status})`, res.status, fields, body?.service);
+    throw new ApiError(fieldMsg || body?.detail || `Request failed (${res.status})`, res.status, fields, body?.service, body ?? undefined);
   }
   return body as T;
+}
+
+interface OpenMeteoLocation {
+  hourly?: { time?: string[] };
+  reason?: string;
+}
+
+/**
+ * Some hosts' shared IPs are refused by Open-Meteo. The server then lists the exact requests
+ * it needs; the browser makes them (Open-Meteo allows CORS) and the raw answers go back to
+ * the server, which parses and scores them as usual. Only the first timestamp is kept, since
+ * the series are hourly from it, which keeps the upload small.
+ */
+async function relayForecasts(req: ForecastRequest, signal?: AbortSignal): Promise<RelayedForecasts> {
+  const answers = await Promise.all(
+    req.chunks.map(async (chunk) => {
+      let res: Response;
+      try {
+        res = await fetch(`${req.url}?${new URLSearchParams(chunk.params)}`, { signal });
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') throw err;
+        throw new ApiError('Open-Meteo is unreachable from the server and from this browser.', 0, undefined, 'open_meteo');
+      }
+      const data = (await res.json().catch(() => null)) as OpenMeteoLocation | OpenMeteoLocation[] | null;
+      if (!res.ok || !data) {
+        const reason = data && !Array.isArray(data) ? data.reason : null;
+        throw new ApiError(`Open-Meteo: ${reason ?? `request failed (${res.status})`}`, res.status, undefined, 'open_meteo');
+      }
+      return (Array.isArray(data) ? data : [data]).map((loc) => ({ ...loc, hourly: { ...loc.hourly, time: loc.hourly?.time?.slice(0, 1) } }));
+    }),
+  );
+  return { cells: req.chunks.flatMap((c) => c.cells), locations: answers.flat() };
+}
+
+async function analyze(body: AnalyzeRequest, signal?: AbortSignal): Promise<Analysis> {
+  const post = (payload: AnalyzeRequest) =>
+    request<Analysis>('/api/routes/analyze/', { method: 'POST', body: JSON.stringify(payload), signal });
+  try {
+    return await post(body);
+  } catch (err) {
+    const ask = err instanceof ApiError && err.body?.error === 'forecasts_required' ? err.body.forecast_request : undefined;
+    if (!ask) throw err;
+    return post({ ...body, forecasts: await relayForecasts(ask, signal) });
+  }
 }
 
 export const api = {
@@ -42,6 +87,5 @@ export const api = {
   },
   geocode: (q: string, signal?: AbortSignal) =>
     request<{ results: Place[] }>(`/api/geocode/?q=${encodeURIComponent(q)}`, { signal }).then((r) => r.results),
-  analyze: (body: AnalyzeRequest, signal?: AbortSignal) =>
-    request<Analysis>('/api/routes/analyze/', { method: 'POST', body: JSON.stringify(body), signal }),
+  analyze,
 };

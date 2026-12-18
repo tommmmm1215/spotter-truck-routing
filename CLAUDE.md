@@ -10,7 +10,7 @@ heatmap smoothness, 15% code quality, 5% docs. Correctness and real API data bea
 # Backend (from backend/, venv at backend/venv)
 venv/Scripts/python -m pip install -r requirements-dev.txt
 venv/Scripts/python manage.py runserver 127.0.0.1:8000      # API + built frontend if frontend/dist exists
-venv/Scripts/python -m pytest                                # 125 tests, all upstreams mocked
+venv/Scripts/python -m pytest                                # 128 tests, all upstreams mocked
 venv/Scripts/python manage.py check
 
 # Frontend (from frontend/)
@@ -70,6 +70,9 @@ Frontend `frontend/src/`:
 - Ranking key: `(has_no_travel, severe+no_travel, no_travel, high, avg_risk, duration)`. A route with any
   No Travel miles never beats one without. Rounded values are compared so float noise can't decide.
 - Tier miles are scaled to sum to the OSRM distance exactly (midpoint ownership between checkpoints).
+- Open-Meteo refuses Render's shared IP. The server then answers `503 forecasts_required` and the browser
+  relays the raw Open-Meteo responses (`lib/api.ts#relayForecasts`, `weather.fetch_hourly(relayed=...)`).
+  The relay must request **every** cell, not only cache misses: the retry can hit another gunicorn worker.
 - Never add synthetic or simulated routes or weather. Fewer than 3 routes → return them with a `notice`.
   Upstream failures surface as 5xx.
 

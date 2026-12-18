@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from typing import Optional
 
 from .geo import sample_checkpoints, simplify
 from .geocoding import resolve
@@ -24,6 +25,7 @@ class AnalysisRequest:
     departure_utc: datetime
     load_weight_lb: float
     checkpoint_interval_miles: int
+    forecasts: Optional[dict] = None  # Open-Meteo responses relayed by the browser (see weather.py)
 
 
 def _iso(t: datetime) -> str:
@@ -51,7 +53,7 @@ def analyze(req: AnalysisRequest) -> dict:
     start, end = forecast_window(departure, max(o.track.total_s for o in options), HEATMAP_HOURS)
     checkpoint_points = [(cp["lat"], cp["lon"]) for cps in checkpoint_sets for cp in cps]
     # One batched fetch for checkpoints and grid so shared cells are requested once.
-    series = fetch_hourly(checkpoint_points + grid_points, start, end)
+    series = fetch_hourly(checkpoint_points + grid_points, start, end, relayed=req.forecasts)
     checkpoint_series, grid_series = series[: len(checkpoint_points)], series[len(checkpoint_points) :]
 
     routes = []

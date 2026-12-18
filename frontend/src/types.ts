@@ -145,6 +145,19 @@ export interface AnalyzeRequest {
   departure_time: string;
   load_weight_lb: number;
   checkpoint_interval_miles: 10 | 25 | 50;
+  /** Open-Meteo responses fetched by the browser after a 503 `forecasts_required`. */
+  forecasts?: RelayedForecasts;
+}
+
+/** What the server asks the browser to fetch when it cannot reach Open-Meteo itself. */
+export interface ForecastRequest {
+  url: string;
+  chunks: { cells: [number, number][]; params: Record<string, string> }[];
+}
+
+export interface RelayedForecasts {
+  cells: [number, number][];
+  locations: unknown[];
 }
 
 export type ServiceStatus = 'ok' | 'down';

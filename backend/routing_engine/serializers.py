@@ -47,6 +47,12 @@ class AnalyzeRequestSerializer(serializers.Serializer):
     departure_time = serializers.CharField(help_text="ISO 8601 with a timezone offset, e.g. 2026-12-18T14:00:00-06:00")
     load_weight_lb = serializers.FloatField(min_value=0, max_value=200_000)
     checkpoint_interval_miles = serializers.ChoiceField(choices=[10, 25, 50])
+    forecasts = serializers.JSONField(required=False, help_text="Open-Meteo responses relayed after a 503 forecasts_required")
+
+    def validate_forecasts(self, value):
+        if not isinstance(value, dict) or len(value.get("cells") or []) > 2000:
+            raise serializers.ValidationError("Expected {cells: [...], locations: [...]} with at most 2000 cells.")
+        return value
 
     def validate_departure_time(self, value: str):
         parsed = parse_datetime(value.strip())

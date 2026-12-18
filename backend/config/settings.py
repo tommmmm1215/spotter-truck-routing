@@ -91,6 +91,8 @@ OPEN_METEO_URL = os.environ.get(
     "https://customer-api.open-meteo.com/v1/forecast" if OPEN_METEO_API_KEY else "https://api.open-meteo.com/v1/forecast",
 )
 OUTBOUND_USER_AGENT = os.environ.get("OUTBOUND_USER_AGENT", "spotter-weather-routing/1.0")
+# Relayed forecasts (see weather.py) can reach a few MB.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
 OUTBOUND_IPV4_ONLY = os.environ.get("OUTBOUND_IPV4_ONLY", "true").lower() in ("1", "true", "yes")
 
 LOGGING = {
