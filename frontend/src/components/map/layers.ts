@@ -20,6 +20,9 @@ export const LYR = {
 } as const;
 const NO_TRAVEL_ICON = 'sr-prohibited';
 
+/** Line simplification in px (MapLibre's default 0.375 visibly cuts curves on long routes). */
+const ROUTE_TOLERANCE = 0.05;
+
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 /**
@@ -95,7 +98,7 @@ export function tintBasemap(map: MapLibreMap, theme: Theme) {
 /** Add app sources and layers once (idempotent). */
 export function installLayers(map: MapLibreMap, theme: Theme) {
   for (const id of Object.values(SRC)) {
-    if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: EMPTY });
+    if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: EMPTY, tolerance: ROUTE_TOLERANCE });
   }
   ensureIcon(map, theme);
   const p = PALETTE[theme];

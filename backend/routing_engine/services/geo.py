@@ -158,8 +158,11 @@ def remove_backtracks(
     return out_c, out_d, out_t
 
 
-def simplify(coords: Sequence[LonLat], epsilon_deg: float = 0.0002) -> list[int]:
-    """Ramer-Douglas-Peucker; returns the indices of vertices to keep."""
+def simplify(coords: Sequence[LonLat], epsilon_deg: float = 0.00003) -> list[int]:
+    """Ramer-Douglas-Peucker; returns the indices of vertices to keep.
+
+    The default (about 3 m) drops redundant vertices without cutting curves at street zoom.
+    """
     n = len(coords)
     if n <= 2:
         return list(range(n))

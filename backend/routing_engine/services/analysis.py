@@ -80,6 +80,7 @@ def analyze(req: AnalysisRequest) -> dict:
             "duration_seconds": round(option.duration_s),
             "arrival_utc": _iso(departure + timedelta(seconds=option.duration_s)),
             "highway_segments": option.highway_segments,
+            "itinerary": option.itinerary,
             "geometry": geometry,
             "geometry_elapsed_seconds": elapsed,
             "checkpoints": checkpoints,

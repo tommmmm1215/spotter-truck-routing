@@ -65,6 +65,15 @@ export interface RouteMetrics {
   checkpoint_count: number;
 }
 
+/** One stretch of the drive on a single road. */
+export interface ItineraryLeg {
+  road: string;
+  start_mile: number;
+  end_mile: number;
+  start_seconds: number;
+  end_seconds: number;
+}
+
 export interface RouteResult {
   id: string;
   name: string;
@@ -73,6 +82,7 @@ export interface RouteResult {
   duration_seconds: number;
   arrival_utc: string;
   highway_segments: { name: string; miles: number }[];
+  itinerary: ItineraryLeg[];
   geometry: { type: 'LineString'; coordinates: [number, number][] };
   geometry_elapsed_seconds: number[];
   checkpoints: Checkpoint[];

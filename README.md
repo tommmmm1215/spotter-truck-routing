@@ -26,7 +26,7 @@ It never substitutes fake weather.
 | Weather every 10 / 25 / 50 mi at each checkpoint's ETA | `services/geo.py` (sampling, ETA) + `services/weather.py` (sampling the forecast at the ETA) |
 | Risk from the rule table + load rules | `services/risk.py` (pure, exhaustively tested) |
 | Recommend the best route | `services/ranking.py`, with a reason generated from the real comparison |
-| Routes, checkpoints, risk, ETAs, summaries on a map | MapLibre map: route lines with a hover summary (distance, time, arrival, peak and average risk, miles per tier), checkpoints coloured by tier with ETA popups, and a card on the truck marker with wind, rain and snow at the chosen hour. **Deck** under the map: every route as a straight road over 0–48 h that widens and changes colour with the tier the truck meets, next to its worst wind, rain and snow. *Route details* opens the reasons, miles per tier and checkpoints to watch. *All checkpoints* opens the full table |
+| Routes, checkpoints, risk, ETAs, summaries on a map | MapLibre map: route lines with a hover summary (distance, time, arrival, peak and average risk, miles per tier), checkpoints coloured by tier with ETA popups, and a card on the truck marker with wind, rain and snow at the chosen hour. **Deck** under the map: every route as a straight road over 0–48 h that widens and changes colour with the tier the truck meets, next to its worst wind, rain and snow. *Route details* opens the reasons, miles per tier, the drive road by road (click a road to zoom to it) and checkpoints to watch. *All checkpoints* opens the full table |
 | Weather heatmap along the corridor, 0–48 h slider | Corridor grid from the API, scrubbed from the deck (drag, click or arrow keys); the browser blends hourly values with no requests per tick |
 
 ## Architecture
@@ -188,7 +188,7 @@ npm run dev
 
 There is no database and no migrations.
 
-**Tests:** `cd backend && pytest` (128 tests, no network: every upstream is mocked).
+**Tests:** `cd backend && pytest` (131 tests, no network: every upstream is mocked).
 **Type-check:** `cd frontend && npm run typecheck`.
 
 ## Deploy

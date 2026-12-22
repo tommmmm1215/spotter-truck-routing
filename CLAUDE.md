@@ -10,7 +10,7 @@ heatmap smoothness, 15% code quality, 5% docs. Correctness and real API data bea
 # Backend (from backend/, venv at backend/venv)
 venv/Scripts/python -m pip install -r requirements-dev.txt
 venv/Scripts/python manage.py runserver 127.0.0.1:8000      # API + built frontend if frontend/dist exists
-venv/Scripts/python -m pytest                                # 128 tests, all upstreams mocked
+venv/Scripts/python -m pytest                                # 131 tests, all upstreams mocked
 venv/Scripts/python manage.py check
 
 # Frontend (from frontend/)
@@ -32,7 +32,7 @@ Backend `backend/routing_engine/services/`. Every module except views is plain P
 | Module | Responsibility |
 | --- | --- |
 | `analysis.py` | Orchestrator: resolve → routes → checkpoints → one batched forecast fetch → assess → metrics → rank → heatmap |
-| `routing.py` | OSRM client, `RouteOption`, lateral-waypoint detours, overlap de-dup, `highway_segments`, 30 min cache |
+| `routing.py` | OSRM client, `RouteOption`, lateral-waypoint detours, overlap de-dup, `highway_segments`, `itinerary` (road by road), 30 min cache |
 | `geo.py` | `Track` (cumulative Haversine miles + OSRM segment seconds), `sample_checkpoints`, `remove_backtracks`, RDP `simplify`, `SpatialIndex` |
 | `weather.py` | Open-Meteo batching (100 loc/request, 4 threads), grid snapping (0.05° → coarser if > 450 cells), 12 min cache, `sample_at` |
 | `risk.py` | `Scale` tables, `assess()`, load rules, continuous `risk_score` (heatmap only) |

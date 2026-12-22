@@ -1,8 +1,9 @@
 import { X } from 'lucide-react';
 import { memo, useEffect, useState } from 'react';
-import type { RouteResult, Rules } from '../../types';
+import type { ItineraryLeg, RouteResult, Rules } from '../../types';
 import type { CheckpointRef } from '../map/MapView';
 import CheckpointList from './CheckpointList';
+import Itinerary from './Itinerary';
 import RouteDetails from './RouteDetails';
 
 interface Props {
@@ -10,11 +11,12 @@ interface Props {
   rules: Rules;
   onHoverCheckpoint: (ref: CheckpointRef | null) => void;
   onLocateCheckpoint: (ref: CheckpointRef) => void;
+  onLocateLeg: (leg: ItineraryLeg) => void;
   onClose: () => void;
 }
 
 /** The selected route in full. It sits beside the map, which narrows to make room. */
-function RouteDrawer({ route, rules, onHoverCheckpoint, onLocateCheckpoint, onClose }: Props) {
+function RouteDrawer({ route, rules, onHoverCheckpoint, onLocateCheckpoint, onLocateLeg, onClose }: Props) {
   const [showAll, setShowAll] = useState(false);
   useEffect(() => setShowAll(false), [route.id]);
   const hazards = route.checkpoints.filter((cp) => (cp.risk?.final_risk_tier ?? 0) >= 1 || cp.risk == null);
@@ -33,6 +35,12 @@ function RouteDrawer({ route, rules, onHoverCheckpoint, onLocateCheckpoint, onCl
         </button>
         <RouteDetails route={route} rules={rules} />
       </div>
+      {route.itinerary.length > 0 && (
+        <div className="px-4 pb-4">
+          <h3 className="mb-1 text-[13px] font-bold">Road by road</h3>
+          <Itinerary route={route} onLocate={onLocateLeg} />
+        </div>
+      )}
       <div className="bg-input px-4 py-3">
         <div className="mb-1 flex items-baseline justify-between gap-2">
           <h3 className="text-[13px] font-bold">{showAll ? 'All checkpoints' : 'Checkpoints to watch'}</h3>

@@ -2,7 +2,6 @@ import { CloudRain, Snowflake, Weight, Wind } from 'lucide-react';
 import { fmtDuration, fmtLocal, fmtMiles, fmtNum, fmtUtc } from '../../lib/format';
 import { TIER_LABELS, tierLabel, tierOf } from '../../lib/risk';
 import type { Rules, RouteResult, Scale, Tier } from '../../types';
-import Shield from '../ui/Shield';
 import { TierGlyph } from '../ui/TierBadge';
 
 const TIER_FIELDS = ['low_miles', 'moderate_miles', 'high_miles', 'severe_miles', 'no_travel_miles'] as const;
@@ -98,15 +97,6 @@ export default function RouteDetails({ route, rules }: { route: RouteResult; rul
         </div>
       )}
 
-      {route.highway_segments.length > 0 && (
-        <div className="flex flex-wrap gap-x-3 gap-y-1.5" aria-label="Highways driven">
-          {route.highway_segments.map((h) => (
-            <span key={h.name} className="num inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink-2">
-              <Shield code={h.name} height={18} /> {fmtMiles(h.miles)}
-            </span>
-          ))}
-        </div>
-      )}
       {route.source === 'lateral_waypoint' && <div className="text-[11px] text-ink-3">Detour generated via a lateral waypoint.</div>}
     </div>
   );

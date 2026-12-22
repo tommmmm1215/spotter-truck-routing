@@ -1,10 +1,12 @@
 import maplibregl, { type GeoJSONSource, type LngLatBoundsLike, type MapMouseEvent } from 'maplibre-gl';
 import { useEffect, useRef } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
 import { timeline } from '../../hooks/usePlayback';
 import { PALETTE, routeColor, tierColor } from '../../lib/palette';
 import { checkpointAt, heatWeight } from '../../lib/risk';
-import type { Analysis, Metric, Theme } from '../../types';
+import type { Analysis, ItineraryLeg, Metric, Theme } from '../../types';
 import { LYR, SRC, applyThemePaint, carryOverAppLayers, ensureIcon, heatColor, heatRadius, installLayers, tintBasemap } from './layers';
+import Shield from '../ui/Shield';
 import MapControls from './MapControls';
 import { checkpointPopup, routePopup, truckCard } from './popup';
 
@@ -36,11 +38,15 @@ interface Props {
   onLayersChange: (next: LayerToggles) => void;
   highlight: CheckpointRef | null;
   focus: (CheckpointRef & { nonce: number }) | null;
+  /** A stretch of the selected route to zoom to. */
+  legFocus: { leg: ItineraryLeg; nonce: number } | null;
   insets: Insets;
   /** Changes when the map's box is resized on purpose, so the routes are fitted again. */
   layoutKey: boolean;
 }
 
+/** A stretch gets a shield on the map when it covers at least this share of the route. */
+const SHIELD_MIN_SHARE = 0.06;
 /** Distance of the icon toolbar from the map's top-right corner. */
 const CONTROLS_EDGE = 12;
 /** Room the truck card needs beside its marker (toolbar included) and above it. */
@@ -104,6 +110,7 @@ export default function MapView(props: Props) {
   const hoverPopup = useRef<maplibregl.Popup | null>(null);
   const pinnedPopup = useRef<maplibregl.Popup | null>(null);
   const endpointMarkers = useRef<maplibregl.Marker[]>([]);
+  const shieldMarkers = useRef<{ marker: maplibregl.Marker; root: Root }[]>([]);
   const truckMarker = useRef<maplibregl.Marker | null>(null);
   const truckCardKey = useRef('');
   const appliedTheme = useRef<Theme>(theme);
@@ -262,6 +269,28 @@ export default function MapView(props: Props) {
     ];
   }
 
+  /** Road shields along the selected route, one per stretch long enough to carry it. */
+  function syncShields() {
+    const map = mapRef.current;
+    const { analysis: a, selectedRouteId: sel } = latest.current;
+    for (const { marker, root } of shieldMarkers.current) {
+      marker.remove();
+      setTimeout(() => root.unmount()); // React refuses to unmount a root while it is rendering
+    }
+    shieldMarkers.current = [];
+    const route = a?.routes.find((r) => r.id === sel);
+    if (!map || !route) return;
+    shieldMarkers.current = route.itinerary
+      .filter((leg) => /\d/.test(leg.road) && leg.end_mile - leg.start_mile >= SHIELD_MIN_SHARE * route.distance_miles)
+      .map((leg) => {
+        const el = markerEl('route-shield', '');
+        const root = createRoot(el);
+        root.render(<Shield code={leg.road} height={22} />);
+        const at = positionAt(route.geometry.coordinates, route.geometry_elapsed_seconds, (leg.start_seconds + leg.end_seconds) / 2);
+        return { root, marker: new maplibregl.Marker({ element: el, offset: [0, -20] }).setLngLat(at).addTo(map) };
+      });
+  }
+
   function syncHeatStatic() {
     const map = mapRef.current;
     const { analysis: a, metric: m, layers: lt } = latest.current;
@@ -379,6 +408,7 @@ export default function MapView(props: Props) {
     truckCardKey.current = ''; // route ids repeat across analyses
     syncRoutes();
     syncEndpoints();
+    syncShields();
     syncHeatStatic();
     updateForHour();
     if (analysis) fitAll();
@@ -388,6 +418,23 @@ export default function MapView(props: Props) {
     syncRoutes();
     updateForHour();
   }, [selectedRouteId, layers.alternatives, layers.checkpoints]);
+
+  useEffect(syncShields, [selectedRouteId]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const route = analysis?.routes.find((r) => r.id === selectedRouteId);
+    if (!props.legFocus || !map || !route) return;
+    const { start_seconds: from, end_seconds: to } = props.legFocus.leg;
+    const b = new maplibregl.LngLatBounds();
+    route.geometry.coordinates.forEach((c, i) => {
+      const t = route.geometry_elapsed_seconds[i];
+      if (t >= from && t <= to) b.extend(c);
+    });
+    if (b.isEmpty()) return;
+    const padding = { top: insets.top + 40, right: insets.right + 28, bottom: insets.bottom + 28, left: insets.left + 28 };
+    map.fitBounds(b, { padding, duration: 900, maxZoom: 13 });
+  }, [props.legFocus]);
 
   useEffect(() => {
     syncHeatStatic();

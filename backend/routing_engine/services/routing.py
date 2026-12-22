@@ -45,6 +45,7 @@ class RouteOption:
     highway_segments: list[dict]
     source: Source
     via: Optional[tuple[float, float]] = None
+    itinerary: list[dict] = field(default_factory=list)
     _index: Optional[SpatialIndex] = field(default=None, repr=False, compare=False)
 
     @property
@@ -115,6 +116,51 @@ def highway_segments(route: dict, limit: int = 4) -> list[dict]:
     return [{"name": name, "miles": round(miles[name], 1)} for name in sorted(top, key=order.index)]
 
 
+def itinerary(route: dict, track: Track) -> list[dict]:
+    """The drive road by road: consecutive steps on one road merged, short links absorbed.
+
+    Steps are placed by finding where each one starts on the track rather than by adding up
+    step distances, because `remove_backtracks` may have cut part of what the steps describe.
+    """
+    position = {(round(lon * 1e5), round(lat * 1e5)): i for i, (lon, lat) in enumerate(track.coords)}
+    starts: list[tuple[int, str]] = []
+    for leg in route.get("legs", []):
+        for step in leg.get("steps", []):
+            location = (step.get("maneuver") or {}).get("location")
+            if not location or not step.get("distance"):
+                continue
+            i = position.get((round(location[0] * 1e5), round(location[1] * 1e5)))
+            if i is None or (starts and i < starts[-1][0]):
+                continue
+            if starts and starts[-1][0] == i:
+                starts.pop()  # a cut spur left two steps at the same junction; the later one drives on
+            starts.append((i, _road_label(step)))
+    if not starts:
+        return []
+
+    shortest = max(1.0, 0.01 * track.total_mi)
+    bounds = [0] + [i for i, _ in starts[1:]] + [len(track.coords) - 1]
+    merged: list[list] = []  # [road, first vertex, last vertex]
+    for (_, road), first, last in zip(starts, bounds, bounds[1:]):
+        too_short = track.cum_mi[last] - track.cum_mi[first] < shortest
+        if merged and (too_short or merged[-1][0] == road):
+            merged[-1][2] = last
+        elif merged and track.cum_mi[merged[-1][2]] - track.cum_mi[merged[-1][1]] < shortest:
+            merged[-1] = [road, merged[-1][1], last]  # only the first stretch can still be this short
+        else:
+            merged.append([road, first, last])
+    return [
+        {
+            "road": road or "Local roads",
+            "start_mile": round(track.cum_mi[first], 1),
+            "end_mile": round(track.cum_mi[last], 1),
+            "start_seconds": round(track.cum_s[first]),
+            "end_seconds": round(track.cum_s[last]),
+        }
+        for road, first, last in merged
+    ]
+
+
 def _parse(route: dict, source: Source, via: Optional[tuple[float, float]] = None) -> Optional[RouteOption]:
     coords = route["geometry"]["coordinates"]
     seg_d: list[float] = []
@@ -142,6 +188,7 @@ def _parse(route: dict, source: Source, via: Optional[tuple[float, float]] = Non
         highway_segments=highway_segments(route),
         source=source,
         via=via,
+        itinerary=itinerary(route, track),
     )
 
 

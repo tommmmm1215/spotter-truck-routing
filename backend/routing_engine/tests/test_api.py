@@ -342,3 +342,32 @@ def test_highway_segments_skip_short_streets_and_keep_driving_order():
     segments = routing.highway_segments(route)
     assert [s["name"] for s in segments] == ["US-175", "I-20", "I-459"]
     assert segments[1]["miles"] == pytest.approx((900_000 + 20_000) / 1609.344, abs=0.1)
+
+
+def _step(lon, ref, distance=1.0):
+    return {"ref": ref, "name": "", "distance": distance, "maneuver": {"location": [lon, 40.0]}}
+
+
+def test_itinerary_merges_one_road_and_absorbs_short_links():
+    track = Track.build([(-100 + i * 0.5, 40.0) for i in range(9)] + [(-95.99, 40.0), (-95.0, 40.0)], total_seconds=18_000)
+    steps = [_step(-100, "I 80"), _step(-99, "I 80"), _step(-98, "I 76"), _step(-96, "US 6"), _step(-95.99, "I 25"), _step(-95, "", 0)]
+    legs = routing.itinerary({"legs": [{"steps": steps}]}, track)
+    assert [leg["road"] for leg in legs] == ["I-80", "I-76", "I-25"]
+    assert legs[0]["start_mile"] == 0
+    assert legs[-1]["end_mile"] == round(track.total_mi, 1)
+    assert legs[-1]["end_seconds"] == 18_000
+    assert all(a["end_mile"] == b["start_mile"] for a, b in zip(legs, legs[1:]))
+
+
+def test_itinerary_skips_steps_cut_with_a_spur():
+    track = Track.build([(-100, 40.0), (-99, 40.0), (-98, 40.0)], total_seconds=7_200)
+    side_road = {"ref": "", "name": "Side Road", "distance": 1.0, "maneuver": {"location": [-99, 40.0]}}
+    spur_end = {"ref": "", "name": "Side Road", "distance": 1.0, "maneuver": {"location": [-99, 40.1]}}
+    steps = [_step(-100, "I 80"), side_road, spur_end, _step(-99, "I 80")]
+    legs = routing.itinerary({"legs": [{"steps": steps}]}, track)
+    assert [(leg["road"], leg["start_seconds"], leg["end_seconds"]) for leg in legs] == [("I-80", 0, 7_200)]
+
+
+def test_itinerary_is_empty_without_steps():
+    track = Track.build([(-100, 40.0), (-99, 40.0)], total_seconds=3_600)
+    assert routing.itinerary({"legs": [{"steps": []}]}, track) == []

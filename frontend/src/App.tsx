@@ -11,7 +11,7 @@ import { timeline } from './hooks/usePlayback';
 import { useTheme } from './hooks/useTheme';
 import { ApiError, api } from './lib/api';
 import { asValue, initialTrip, toRequest, type Example, type Trip } from './lib/trip';
-import type { Analysis, Metric } from './types';
+import type { Analysis, ItineraryLeg, Metric } from './types';
 
 const EDGE = 12;
 /** Width reserved on the right for the map's icon toolbar, so fitted routes never sit under it. */
@@ -37,6 +37,7 @@ export default function App() {
   const [layers, setLayers] = useState<LayerToggles>({ heatmap: true, checkpoints: true, alternatives: true });
   const [highlight, setHighlight] = useState<CheckpointRef | null>(null);
   const [focus, setFocus] = useState<(CheckpointRef & { nonce: number }) | null>(null);
+  const [legFocus, setLegFocus] = useState<{ leg: ItineraryLeg; nonce: number } | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const inflight = useRef<AbortController | null>(null);
@@ -114,13 +115,14 @@ export default function App() {
             onLayersChange={setLayers}
             highlight={highlight}
             focus={focus}
+            legFocus={legFocus}
             insets={insets}
             layoutKey={showDrawer}
           />
           {analysis && layers.heatmap && <MapKey metric={metric} onMetricChange={setMetric} rules={analysis.rules} theme={theme} />}
         </section>
         {showDrawer && selected && (
-          <RouteDrawer route={selected} rules={analysis.rules} onHoverCheckpoint={setHighlight} onLocateCheckpoint={locate} onClose={() => setDrawerOpen(false)} />
+          <RouteDrawer route={selected} rules={analysis.rules} onHoverCheckpoint={setHighlight} onLocateCheckpoint={locate} onLocateLeg={(leg) => setLegFocus({ leg, nonce: Date.now() })} onClose={() => setDrawerOpen(false)} />
         )}
         {view === 'table' && (
           <div className="absolute inset-0 z-20">

@@ -32,7 +32,7 @@ export default function CheckpointList({ route, items = route.checkpoints, onHov
               <span className="w-12 text-[13px] font-bold">{Math.round(cp.milepost)} mi</span>
               <span className="min-w-0">
                 <span className="block truncate font-semibold text-ink-2">
-                  {fmtOffset(Math.round(cp.elapsed_seconds / 360) / 10)}<Sep />{fmtLocal(cp.eta_utc).replace(/^\w+, /, '')}
+                  {fmtOffset(Math.round(cp.elapsed_seconds / 360) / 10)}<Sep />{fmtLocal(cp.eta_utc).replace(/, \w+ \d+,/, '')}
                 </span>
                 <span className="flex items-center gap-1 text-[11px] text-ink-3">
                   <WeatherReadings weather={cp.weather} risk={cp.risk} />

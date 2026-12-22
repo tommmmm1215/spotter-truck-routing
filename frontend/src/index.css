@@ -219,6 +219,10 @@ body {
 }
 .endpoint-a { background: #fff; color: #1a1d26; }
 .endpoint-b { background: #1a1d26; color: #fff; }
+.route-shield {
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
+}
 .truck {
   position: relative;
   z-index: 1;
