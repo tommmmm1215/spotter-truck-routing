@@ -89,7 +89,7 @@ export default function PlaceInput({ badge, label, value, onChange, placeholder,
 
   return (
     <div ref={wrapper} className="relative">
-      <div className="mb-1.5 flex items-center justify-between">
+      <div className="mb-1 flex h-5 items-center justify-between">
         <label className="label !mb-0" htmlFor={`${listId}-input`}>
           {label}
         </label>
@@ -122,7 +122,7 @@ export default function PlaceInput({ badge, label, value, onChange, placeholder,
       {hint && <div className="num mt-1 truncate pl-1 text-[11px] text-ink-3">{hint}</div>}
 
       {open && results.length > 0 && (
-        <ul id={listId} role="listbox" className="panel scroll-thin absolute left-0 right-0 top-[74px] z-30 max-h-64 overflow-auto p-1">
+        <ul id={listId} role="listbox" className="panel scroll-thin absolute left-0 right-0 top-full mt-1 z-30 max-h-64 overflow-auto p-1">
           {results.map((r, i) => (
             <li
               key={`${r.label}-${i}`}

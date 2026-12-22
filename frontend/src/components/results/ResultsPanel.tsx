@@ -28,43 +28,33 @@ function ResultsPanel({ analysis, selectedRouteId, onHoverCheckpoint, onLocateCh
   const list = showAll ? selected.checkpoints : hazards;
 
   return (
-    <div className="scroll-thin stagger-in h-full overflow-y-auto">
-      <header className="px-3 pb-2 pt-3">
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="sign-label" title={`${q.origin.label} → ${q.destination.label}`}>
+    <div className="scroll-thin h-full divide-y divide-[var(--panel-border)] overflow-y-auto overflow-x-hidden">
+      <header className="px-3 pb-2 pt-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="truncate pt-0.5 text-[15px] font-black" title={`${q.origin.label} → ${q.destination.label}`}>
             {city(q.origin.label)} → {city(q.destination.label)}
           </h2>
-          <button
-            type="button"
-            onClick={onEdit}
-            className="flex shrink-0 items-center gap-1.5 rounded-md border-[1.5px] border-line px-2.5 pb-1 pt-1.5 text-[11px] font-extrabold uppercase tracking-[0.05em] text-ink-2 transition hover:border-ink hover:text-ink"
-          >
-            <Pencil size={12} /> Edit
+          <button type="button" onClick={onEdit} className="flex shrink-0 items-center gap-1 text-xs font-bold text-ink-2 underline-offset-2 hover:text-ink hover:underline">
+            <Pencil size={11} /> Edit
           </button>
         </div>
-        <div className="num mt-1.5 truncate text-[11px] font-semibold text-ink-3">
+        <div className="num truncate text-[11px] font-semibold text-ink-3">
           {q.load_weight_lb.toLocaleString()} lb<Sep />every {q.checkpoint_interval_miles} mi<Sep />{fmtLocal(q.departure_utc)}
         </div>
       </header>
 
-      <div className="px-3">
+      <div className="px-3 py-2.5">
         <AdvisoryCard advisory={analysis.advisory} notice={analysis.notice} />
       </div>
 
-      <section className="mx-3 mt-2 road-stripe pt-2" aria-label={`Route #${selected.rank} details`}>
-        <h3 className="sign-label mb-2">
-          <span className="num flex h-[18px] w-[18px] items-center justify-center rounded-[3px] bg-white pt-px text-[11px] font-black" style={{ color: `var(--route-${selected.rank})` }}>
-            {selected.rank}
-          </span>
-          Route {selected.rank} details
-        </h3>
+      <section className="px-3 py-2.5" aria-label={`Route #${selected.rank} details`}>
         <RouteDetails route={selected} rules={analysis.rules} />
       </section>
 
-      <section className="mx-3 mt-2 road-stripe pb-3 pt-2" aria-label="Checkpoints">
-        <div className="mb-1 flex items-center justify-between gap-2">
-          <h3 className="sign-label">{showAll ? 'All checkpoints' : 'Checkpoints to watch'}</h3>
-          <button type="button" className="num text-[11px] font-bold text-accent-text underline-offset-2 hover:underline" onClick={() => setShowAll((v) => !v)}>
+      <section className="px-3 py-2.5" aria-label="Checkpoints">
+        <div className="mb-1 flex items-baseline justify-between gap-2">
+          <h3 className="text-[13px] font-extrabold">{showAll ? 'All checkpoints' : 'Checkpoints to watch'}</h3>
+          <button type="button" className="num shrink-0 text-[11px] font-bold text-accent-text underline-offset-2 hover:underline" onClick={() => setShowAll((v) => !v)}>
             {showAll ? (hazards.length ? `Only Moderate+ (${hazards.length})` : 'Hide') : `Show all ${selected.checkpoints.length}`}
           </button>
         </div>

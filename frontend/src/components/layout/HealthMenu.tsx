@@ -31,6 +31,7 @@ function HealthDetails({ health, error }: Props) {
               <span className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full" style={{ background: s ? DOT[s.status] : 'var(--tier-na)' }} />
                 {NAMES[key]}
+                {s?.via_browser && <span className="text-ink-3">via browser</span>}
               </span>
               <span className="num text-ink-3">{s ? (s.status === 'ok' ? `${s.latency_ms} ms` : 'down') : '…'}</span>
             </div>
@@ -66,7 +67,7 @@ export default function HealthMenu({ health, error }: Props) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/30 px-2.5 pt-0.5 text-xs font-bold text-white/90 transition hover:bg-white/10 hover:text-white"
+        className="inline-flex h-7 items-center gap-1.5 rounded-md border border-white/30 px-2.5 pt-0.5 text-xs font-bold text-white/90 transition hover:bg-white/10 hover:text-white"
       >
         <span className="h-2 w-2 rounded-full ring-2 ring-white/90" style={{ background: state ? DOT[state] : 'var(--tier-na)' }} />
         {text}

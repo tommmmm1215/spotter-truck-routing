@@ -41,6 +41,8 @@ interface Props {
 
 /** Distance of the icon toolbar from the map's top-right corner. */
 const CONTROLS_EDGE = 12;
+/** Room the truck card needs beside its marker (toolbar included) and above it. */
+const TRUCK_CARD_ROOM = { right: 400, top: 64 };
 
 const US_BOUNDS: LngLatBoundsLike = [
   [-124.8, 24.4],
@@ -66,6 +68,19 @@ function positionAt(coords: [number, number][], elapsed: number[], seconds: numb
   }
   const f = (seconds - elapsed[lo]) / Math.max(elapsed[hi] - elapsed[lo], 1e-6);
   return [coords[lo][0] + (coords[hi][0] - coords[lo][0]) * f, coords[lo][1] + (coords[hi][1] - coords[lo][1]) * f];
+}
+
+/** Whether a point lies on a line, within about a mile (degrees are close enough at this scale). */
+function isOnLine([x, y]: [number, number], line: [number, number][]): boolean {
+  const tolerance = 0.015;
+  for (let i = 1; i < line.length; i++) {
+    const [ax, ay] = line[i - 1];
+    const dx = line[i][0] - ax;
+    const dy = line[i][1] - ay;
+    const f = Math.min(Math.max(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0), 1);
+    if (Math.hypot(x - ax - f * dx, y - ay - f * dy) < tolerance) return true;
+  }
+  return false;
 }
 
 function markerEl(className: string, text: string): HTMLDivElement {
@@ -162,6 +177,8 @@ export default function MapView(props: Props) {
       if (id) latest.current.onSelectRoute(id);
     });
 
+    map.on('move', placeTruckCard);
+
     const unsubscribe = timeline.subscribe(scheduleTimeUpdate);
     return () => {
       unsubscribe();
@@ -200,11 +217,14 @@ export default function MapView(props: Props) {
         properties: { id: r.id, color: routeColor(t, r.rank), selected: r.id === sel, z: r.id === sel ? 10 : 5 - r.rank },
       })),
     });
+    // Routes that share a road reach it at different hours, so their tiers can disagree. On the
+    // selected route's road only its own checkpoints are drawn.
+    const selectedLine = routes.find((r) => r.id === sel)?.geometry.coordinates;
     (map.getSource(SRC.checkpoints) as GeoJSONSource).setData({
       type: 'FeatureCollection',
       features: lt.checkpoints
         ? routes.flatMap((r) =>
-            r.checkpoints.map((cp) => ({
+            r.checkpoints.filter((cp) => r.id === sel || !selectedLine || !isOnLine([cp.lon, cp.lat], selectedLine)).map((cp) => ({
               type: 'Feature' as const,
               geometry: { type: 'Point' as const, coordinates: [cp.lon, cp.lat] },
               properties: {
@@ -302,9 +322,21 @@ export default function MapView(props: Props) {
         (el.firstElementChild as HTMLElement).innerHTML = cp ? truckCard(cp) : '';
       }
       truckMarker.current.setLngLat(lngLat).addTo(map);
+      placeTruckCard();
     } else {
       truckMarker.current?.remove();
     }
+  }
+
+  /** Put the truck card on whichever side of the marker has room for it. */
+  function placeTruckCard() {
+    const map = mapRef.current;
+    const marker = truckMarker.current;
+    if (!map || !marker) return;
+    const { x, y } = map.project(marker.getLngLat());
+    const { classList } = marker.getElement();
+    classList.toggle('truck-flip', x > map.getContainer().clientWidth - TRUCK_CARD_ROOM.right);
+    classList.toggle('truck-below', y < TRUCK_CARD_ROOM.top);
   }
 
   function syncFocus() {
@@ -325,7 +357,7 @@ export default function MapView(props: Props) {
     // The trip log opens with the results and shrinks the map's grid cell in the same commit;
     // measure now rather than wait for the ResizeObserver, or the fit uses the old size.
     map.resize();
-    const padding = { top: pad.top + 30, right: pad.right + 40, bottom: pad.bottom + 30, left: pad.left + 40 };
+    const padding = { top: pad.top + 16, right: pad.right + 28, bottom: pad.bottom + 16, left: pad.left + 28 };
     if (a) map.fitBounds(boundsOf(a), { padding, duration: animate ? 700 : 0, maxZoom: 11 });
     else map.fitBounds(US_BOUNDS, { padding, duration: animate ? 700 : 0 });
   }
@@ -374,7 +406,8 @@ export default function MapView(props: Props) {
   function swapBasemap(next: Theme) {
     const map = mapRef.current;
     if (!map) return;
-    map.setStyle(PALETTE[next].basemap, { transformStyle: carryOverAppLayers });
+    // A diffed setStyle never fires style.load, which would skip the repaint below.
+    map.setStyle(PALETTE[next].basemap, { diff: false, transformStyle: carryOverAppLayers });
     map.once('style.load', () => {
       ensureIcon(map, next);
       installLayers(map, next); // no-op for carried layers, safety net otherwise

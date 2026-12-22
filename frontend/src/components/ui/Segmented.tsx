@@ -28,7 +28,7 @@ export default function Segmented<T extends string | number>({ options, value, o
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={`num flex items-center justify-center gap-1.5 rounded-[5px] font-bold transition ${stretch ? 'flex-auto' : ''} ${
-              size === 'sm' ? 'whitespace-nowrap px-2.5 pb-[3px] pt-[5px] text-xs' : 'px-4 pb-1.5 pt-2 text-sm'
+              size === 'sm' ? 'whitespace-nowrap px-2 pb-[3px] pt-[5px] text-xs' : 'px-4 pb-1.5 pt-2 text-sm'
             } ${active ? 'bg-ink text-panel' : 'text-ink-2 hover:bg-hover hover:text-ink'}`}
           >
             {o.label}

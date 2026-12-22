@@ -32,14 +32,10 @@ function SignShape({ level }: { level: Advisory['level'] }) {
 export default function AdvisoryCard({ advisory, notice }: { advisory: Advisory; notice: string | null }) {
   const { tier } = SIGN[advisory.level];
   return (
-    <div
-      className="flex gap-2.5 rounded-md border border-line px-3 py-2.5"
-      style={{ background: `color-mix(in srgb, var(--tier-${tier}) 10%, var(--panel))`, borderLeftWidth: 4, borderLeftColor: `var(--tier-${tier})` }}
-      role="status"
-    >
+    <div className="flex items-start gap-2.5" role="status">
       <SignShape level={advisory.level} />
       <div className="min-w-0">
-        <div className="pt-0.5 text-[13px] font-black uppercase tracking-[0.04em]" style={{ color: `var(--tier-${tier}-text)` }}>
+        <div className="text-[13px] font-extrabold leading-tight" style={{ color: `var(--tier-${tier}-text)` }}>
           {advisory.title}
         </div>
         <p className="num mt-0.5 text-xs leading-snug text-ink-2">{advisory.message}</p>

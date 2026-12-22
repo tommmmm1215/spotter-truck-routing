@@ -164,7 +164,13 @@ export type ServiceStatus = 'ok' | 'down';
 
 export interface Health {
   status: 'ok' | 'degraded' | 'down';
-  services: Record<'osrm' | 'open_meteo' | 'geocoding', { status: ServiceStatus; latency_ms: number; detail: string | null }>;
+  services: Record<'osrm' | 'open_meteo' | 'geocoding', {
+    status: ServiceStatus;
+    latency_ms: number;
+    detail: string | null;
+    /** Set by the frontend when the server is refused but this browser can reach the service. */
+    via_browser?: boolean;
+  }>;
   checked_at: string;
 }
 

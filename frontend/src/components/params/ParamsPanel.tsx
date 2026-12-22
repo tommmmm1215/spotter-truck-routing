@@ -77,8 +77,8 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
 
   return (
     <form onSubmit={submit} className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-3 pb-2 pt-3">
-        <h2 className="sign-label">Route Parameters</h2>
+      <div className="flex items-center justify-between px-3 pb-1.5 pt-3">
+        <h2 className="text-[13px] font-black uppercase tracking-[0.05em]">Route parameters</h2>
         {onBack && (
           <button type="button" onClick={onBack} className="flex items-center gap-1 text-xs font-bold text-ink-2 hover:text-ink hover:underline">
             <ArrowLeft size={12} /> Results
@@ -86,7 +86,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
         )}
       </div>
 
-      <div className="scroll-thin stagger-in flex-1 space-y-2.5 overflow-y-auto px-3 pb-3">
+      <div className="scroll-thin min-h-0 flex-1 space-y-2.5 overflow-y-auto overflow-x-hidden px-3 pb-3">
         <div className="space-y-2.5">
           <PlaceInput badge="A" label="Origin" value={origin} onChange={setOrigin} placeholder="Chicago, IL" />
           <PlaceInput
@@ -102,7 +102,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
                   setOrigin(destination);
                   setDestination(origin);
                 }}
-                className="-my-1 flex h-6 w-6 items-center justify-center rounded-[4px] border border-line text-ink-2 transition hover:border-ink hover:text-ink"
+                className="flex h-5 w-6 items-center justify-center rounded-[4px] border border-line text-ink-2 transition hover:border-ink hover:text-ink"
                 aria-label="Swap origin and destination"
                 title="Swap origin and destination"
               >
@@ -112,7 +112,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5 rounded-md bg-input p-1.5" style={{ boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.12)' }}>
+        <div className="grid grid-cols-3 gap-1.5">
           {PRESETS.map((p) => (
             <button
               key={p.label}
@@ -121,7 +121,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
                 setOrigin({ text: p.origin.label, place: p.origin });
                 setDestination({ text: p.destination.label, place: p.destination });
               }}
-              className="sign-preset rounded-[4px] bg-sign px-2.5 pb-[3px] pt-[5px] text-[11px] font-extrabold uppercase tracking-[0.05em] text-white transition hover:bg-sign-deep"
+              className="whitespace-nowrap rounded-[4px] bg-sign px-1 pb-[3px] pt-[5px] text-[11px] font-extrabold uppercase tracking-[0.02em] text-white transition hover:bg-sign-deep"
               style={{ boxShadow: 'inset 0 0 0 1.5px var(--sign), inset 0 0 0 2.5px rgba(255,255,255,0.9)' }}
             >
               {p.label}
@@ -146,7 +146,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
         </div>
 
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
+          <div className="mb-1 flex items-center justify-between">
             <label className="label !mb-0" htmlFor="load">
               Load weight
             </label>
@@ -181,15 +181,15 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink-3">lb</span>
           </div>
           <div
-            className={`mt-1.5 flex items-center gap-1.5 rounded-[4px] px-2 pb-1 pt-1.5 text-[11px] font-semibold leading-snug ${hint.active ? 'bg-accent text-accent-ink' : 'text-ink-3'}`}
+            className={`mt-1 flex items-start gap-1.5 text-[11px] font-semibold leading-snug ${hint.active ? 'text-accent-text' : 'text-ink-3'}`}
             aria-live="polite"
           >
-            <Info size={12} className="shrink-0" />
+            <Info size={12} className="mt-px shrink-0" />
             {loadValid ? hint.text : 'Enter a weight between 0 and 200,000 lb.'}
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2">
           <span className="label !mb-0 whitespace-nowrap">Sample every</span>
           <Segmented
             ariaLabel="Checkpoint interval"
@@ -207,15 +207,15 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
         )}
       </div>
 
-      <div className="cta-tray px-3 py-2.5">
+      <div className="border-t border-line px-3 py-2.5">
         <button
           type="submit"
           disabled={!canSubmit}
-          className={`flex w-full items-center justify-center gap-2 rounded-md border-2 border-[#17191C] bg-accent pb-2 pt-2.5 text-sm font-black uppercase tracking-[0.06em] text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60${loading ? ' cta-loading' : ''}`}
+          className="flex w-full items-center justify-center gap-2 rounded-md border-2 border-[#17191C] bg-accent pb-1.5 pt-2 text-sm font-black uppercase tracking-[0.06em] text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <>
-              <Loader2 size={16} className="animate-spin" /> Scanning corridors…
+              <Loader2 size={16} className="animate-spin" /> Checking the weather…
             </>
           ) : (
             <>

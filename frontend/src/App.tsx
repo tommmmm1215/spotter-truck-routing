@@ -23,7 +23,7 @@ const EDGE = 12;
 /** Width reserved on the right for the map's icon toolbar, so fitted routes never sit under it. */
 const CONTROLS_W = 48;
 /** Height of the map key in the bottom-left corner of the map. */
-const KEY_H = 92;
+const KEY_H = 38;
 
 export default function App() {
   const { theme, setTheme } = useTheme();
@@ -76,7 +76,7 @@ export default function App() {
   const sidebarVisible = !mapOnly && tab === 'dispatch';
   const logVisible = sidebarVisible && !!analysis && !showForm;
   const insets: Insets = useMemo(
-    () => ({ top: EDGE, left: EDGE, right: CONTROLS_W + EDGE, bottom: analysis ? KEY_H + EDGE * 2 : EDGE }),
+    () => ({ top: EDGE, left: EDGE, right: CONTROLS_W + EDGE, bottom: analysis ? KEY_H + EDGE : EDGE }),
     [analysis],
   );
   const checkpointCount = analysis?.routes.reduce((n, r) => n + r.checkpoints.length, 0) ?? 0;
@@ -102,7 +102,7 @@ export default function App() {
           style={{ gridTemplateColumns: `${sidebarVisible ? COLUMN_W : 0}px minmax(0, 1fr)`, gridTemplateRows: 'minmax(0, 1fr) auto' }}
         >
           <aside
-            className={`dispatch-bg min-h-0 overflow-hidden bg-panel ${sidebarVisible ? 'border-r border-line' : ''}`}
+            className={`min-h-0 overflow-hidden bg-panel ${sidebarVisible ? 'border-r border-line' : ''}`}
             style={{ gridColumn: 1, gridRow: 1 }}
             aria-hidden={!sidebarVisible}
           >
@@ -122,7 +122,7 @@ export default function App() {
             )}
           </aside>
 
-          <section className={`relative min-h-0${sidebarVisible ? ' map-edge' : ''}`} style={{ gridColumn: 2, gridRow: 1 }}>
+          <section className="relative min-h-0" style={{ gridColumn: 2, gridRow: 1 }}>
             <MapView
               theme={theme}
               analysis={analysis}

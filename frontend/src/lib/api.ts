@@ -78,12 +78,36 @@ async function analyze(body: AnalyzeRequest, signal?: AbortSignal): Promise<Anal
   }
 }
 
+/**
+ * When Open-Meteo refuses the server, forecasts still arrive through `relayForecasts`. Test that
+ * path with a real request so the status reflects what the user will get.
+ */
+async function withBrowserRelay(health: Health): Promise<Health> {
+  if (health.services.open_meteo.status !== 'down') return health;
+  const started = performance.now();
+  const ok = await fetch('https://api.open-meteo.com/v1/forecast?latitude=39.74&longitude=-104.99&current=temperature_2m')
+    .then((r) => r.ok)
+    .catch(() => false);
+  if (!ok) return health;
+  const services: Health['services'] = {
+    ...health.services,
+    open_meteo: {
+      status: 'ok',
+      latency_ms: Math.round(performance.now() - started),
+      detail: `Fetched by this browser; the server was refused (${health.services.open_meteo.detail})`,
+      via_browser: true,
+    },
+  };
+  const allOk = Object.values(services).every((s) => s.status === 'ok');
+  return { ...health, services, status: allOk ? 'ok' : 'degraded' };
+}
+
 export const api = {
   // /api/health/ answers 503 *with* a full body when every upstream is down, so read it either way.
   health: async (): Promise<Health> => {
     const res = await fetch(`${BASE}/api/health/`);
     if (res.status !== 200 && res.status !== 503) throw new ApiError(`Health check failed (${res.status})`, res.status);
-    return res.json();
+    return withBrowserRelay(await res.json());
   },
   geocode: (q: string, signal?: AbortSignal) =>
     request<{ results: Place[] }>(`/api/geocode/?q=${encodeURIComponent(q)}`, { signal }).then((r) => r.results),

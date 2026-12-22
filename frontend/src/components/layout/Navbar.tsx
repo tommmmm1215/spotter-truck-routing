@@ -22,10 +22,10 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'checkpoints', label: 'Weather Checkpoints' },
 ];
 
-const iconBtn = 'flex h-8 w-8 items-center justify-center rounded-md border transition';
+const iconBtn = 'flex h-7 w-7 items-center justify-center rounded-md border transition';
 
 /** Mark: a dashed route from A to B on a guide-sign blank (green field, white inset border). */
-function Mark({ size = 30 }: { size?: number }) {
+function Mark({ size = 26 }: { size?: number }) {
   return (
     <svg viewBox="0 0 32 32" width={size} height={size} className="shrink-0" aria-hidden>
       <rect width="32" height="32" rx="6" fill="#0B6B3A" />
@@ -41,15 +41,12 @@ function Mark({ size = 30 }: { size?: number }) {
 export default function Navbar({ tab, onTab, checkpointCount, theme, onTheme, mapOnly, onToggleMapOnly, onHelp, health, healthError }: Props) {
   return (
     <header
-      className="sign-shimmer relative z-20 grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 bg-sign px-4 text-white"
-      style={{ boxShadow: 'inset 0 -3px 0 var(--sign), inset 0 -4.5px 0 rgba(255,255,255,0.85)', ['--focus' as string]: '#fff' }}
+      className="relative z-20 grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 bg-sign px-4 text-white"
+      style={{ boxShadow: 'inset 0 -2px 0 var(--sign), inset 0 -3px 0 rgba(255,255,255,0.85)', ['--focus' as string]: '#fff' }}
     >
       <div className="flex min-w-0 items-center gap-2.5">
         <Mark />
-        <div className="min-w-0 leading-none">
-          <div className="truncate pt-0.5 text-[15px] font-black uppercase tracking-[0.05em]">Spotter Routing</div>
-          <div className="mt-1 truncate text-[11px] font-semibold text-white/85">Weather-aware truck routing</div>
-        </div>
+        <div className="truncate pt-0.5 text-[15px] font-black uppercase tracking-[0.05em]">Spotter Routing</div>
       </div>
 
       <nav className="flex h-full items-stretch gap-6" aria-label="Views">
@@ -67,7 +64,7 @@ export default function Navbar({ tab, onTab, checkpointCount, theme, onTheme, ma
             {t.id === 'checkpoints' && checkpointCount > 0 && (
               <span className="num rounded-[3px] bg-white px-1.5 pb-px pt-0.5 text-[10px] font-black text-sign">{checkpointCount}</span>
             )}
-            {tab === t.id && <span className="tab-indicator absolute inset-x-0 bottom-[7px] h-[3px] rounded-[1px] bg-accent" />}
+            {tab === t.id && <span className="absolute inset-x-0 bottom-[5px] h-[3px] rounded-[1px] bg-accent" />}
           </button>
         ))}
       </nav>
@@ -84,7 +81,7 @@ export default function Navbar({ tab, onTab, checkpointCount, theme, onTheme, ma
               aria-label={t === 'light' ? 'Light theme' : 'Dark theme'}
               title={t === 'light' ? 'Light' : 'Dark'}
               onClick={() => onTheme(t)}
-              className={`flex h-7 w-8 items-center justify-center rounded-[4px] transition ${theme === t ? 'bg-white text-sign' : 'text-white/80 hover:text-white'}`}
+              className={`flex h-[22px] w-7 items-center justify-center rounded-[4px] transition ${theme === t ? 'bg-white text-sign' : 'text-white/80 hover:text-white'}`}
             >
               {t === 'light' ? <Sun size={14} /> : <Moon size={14} />}
             </button>

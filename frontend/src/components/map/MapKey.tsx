@@ -11,20 +11,17 @@ interface Props {
   theme: Theme;
 }
 
-/** The map's key, boxed in a corner like an atlas legend: what the corridor heatmap shows and its scale. */
+/** The map's key: one strip along the bottom edge, so it costs the map a line instead of a corner. */
 function MapKey({ metric, onMetricChange, rules, theme }: Props) {
   return (
-    <div className="absolute bottom-3 left-3 z-10 w-[260px] overflow-hidden rounded-md border-[1.5px] border-ink bg-panel" aria-label="Corridor heatmap">
-      <div className="flex items-baseline justify-between bg-sign px-2 pb-1 pt-1 text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--sign), inset 0 0 0 1.5px rgba(255,255,255,0.5)' }}>
-        <span className="text-[10px] font-black uppercase tracking-[0.06em]">Corridor heatmap</span>
-        <span className="text-[9px] font-semibold text-white/70">at the log hour</span>
-      </div>
-      <div className="px-2 pb-1.5 pt-1">
-        <Segmented ariaLabel="Heatmap metric" size="sm" stretch value={metric} onChange={onMetricChange} options={METRICS.map((m) => ({ value: m.id, label: m.label }))} />
-        <div className="mt-1.5">
-          <Legend metric={metric} rules={rules} theme={theme} />
-        </div>
-      </div>
+    <div
+      className="absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-290px)] flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-line bg-panel py-1 pl-2.5 pr-3"
+      role="group"
+      aria-label="Corridor heatmap"
+    >
+      <span className="pt-0.5 text-[10px] font-black uppercase tracking-[0.06em] text-ink-2">Heatmap</span>
+      <Segmented ariaLabel="Heatmap metric" size="sm" value={metric} onChange={onMetricChange} options={METRICS.map((m) => ({ value: m.id, label: m.label }))} />
+      <Legend metric={metric} rules={rules} theme={theme} />
     </div>
   );
 }

@@ -9,9 +9,8 @@ import Sep from '../ui/Sep';
 import Shield from '../ui/Shield';
 import TierBadge, { TierGlyph } from '../ui/TierBadge';
 
-const HEAD_H = 34;
-const ROW_H = 40;
-const CLOCK_H = 18;
+const HEAD_H = 30;
+const ROW_H = 34;
 /** Horizontal room inside the time column: the lane key sits in it and the playhead never clips. */
 const PAD = 16;
 const LANE_INSET = 4; // px above and below the five tier lanes of a row
@@ -128,7 +127,7 @@ function LaneKey() {
     <div className="absolute flex flex-col justify-around" style={{ left: 3, width: PAD - 6, top: LANE_INSET, bottom: LANE_INSET }} aria-hidden>
       {([4, 3, 2, 1, 0] as Tier[]).map((t) => (
         <span key={t} className="flex justify-center leading-none">
-          <TierGlyph tier={t} size={6} />
+          <TierGlyph tier={t} size={5} />
         </span>
       ))}
     </div>
@@ -144,8 +143,8 @@ function LiveReadout({ route }: { route: RouteResult }) {
   }
   const cp = checkpointAt(route.checkpoints, seconds);
   return (
-    <span className="flex w-[84px] shrink-0 flex-col items-end justify-center gap-0.5 pr-2">
-      <span className="num text-[10px] font-bold uppercase tracking-[0.04em] text-ink-3">Mile {Math.round(mileAt(route, seconds))}</span>
+    <span className="flex w-[84px] shrink-0 flex-col items-end justify-center pr-2">
+      <span className="num text-[10px] font-bold uppercase leading-[13px] tracking-[0.04em] text-ink-3">Mile {Math.round(mileAt(route, seconds))}</span>
       <TierBadge tier={cp?.risk?.final_risk_tier ?? null} size="xs" />
     </span>
   );
@@ -168,14 +167,14 @@ function RouteLabel({ route, selected, onSelect, row }: { route: RouteResult; se
       >
         {route.rank}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-2.5">
+      <span className="flex min-w-0 flex-1 flex-col justify-center px-2.5">
         <span className="flex min-w-0 items-center gap-1 overflow-hidden" title={route.name}>
-          {roads.length ? roads.map((r) => <Shield key={r} code={r} height={16} />) : <span className="truncate text-[12px] font-bold">{route.name}</span>}
+          {roads.length ? roads.map((r) => <Shield key={r} code={r} height={15} />) : <span className="truncate text-[12px] font-bold">{route.name}</span>}
           {route.recommended && (
             <span className="ml-0.5 shrink-0 rounded-[3px] bg-accent px-1.5 pb-px pt-[3px] text-[9px] font-black uppercase tracking-[0.06em] text-accent-ink">Best</span>
           )}
         </span>
-        <span className="num truncate text-[11px] font-semibold text-ink-2">
+        <span className="num truncate text-[11px] font-semibold leading-[14px] text-ink-2">
           {fmtMiles(route.distance_miles)}
           <Sep />
           {fmtDuration(route.duration_seconds)}
@@ -190,9 +189,11 @@ function HourReadout({ departure }: { departure: string }) {
   const hour = useTimelineHour();
   const when = new Date(new Date(departure).getTime() + hour * 3_600_000);
   return (
-    <div className="num min-w-0 leading-none">
-      <div className="pt-0.5 text-[17px] font-black">{fmtOffset(Math.round(hour * 4) / 4).toUpperCase()}</div>
-      <div className="mt-0.5 truncate text-[10.5px] font-semibold uppercase text-ink-2">{clockFmt.format(when)}</div>
+    <div className="num flex min-w-0 flex-1 items-baseline justify-between gap-2 pt-1 leading-none">
+      <span className="text-[17px] font-black">{fmtOffset(Math.round(hour * 4) / 4).toUpperCase()}</span>
+      <span className="truncate text-[11px] font-semibold uppercase text-ink-2">
+        {clockFmt.format(when)} {tzShort(when)}
+      </span>
     </div>
   );
 }
@@ -276,21 +277,21 @@ function Logbook({ analysis, selectedRouteId, onSelectRoute, gutter }: Props) {
   const { playing, toggle, seek } = usePlayback();
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const routes = analysis.routes;
-  const rows = routes.length + 2;
+  const rows = routes.length + 1;
   const departure = new Date(analysis.query.departure_utc).getTime();
 
   return (
     <section
       aria-label="Trip log, 48 forecast hours"
       className="grid select-none border-t-2 border-ink bg-panel"
-      style={{ gridTemplateColumns: `${gutter}px minmax(0, 1fr)`, gridTemplateRows: `${HEAD_H}px repeat(${routes.length}, ${ROW_H}px) ${CLOCK_H}px` }}
+      style={{ gridTemplateColumns: `${gutter}px minmax(0, 1fr)`, gridTemplateRows: `${HEAD_H}px repeat(${routes.length}, ${ROW_H}px)` }}
     >
       {/* Header: playback and the hour readout | the hour scale */}
       <div className="flex items-center gap-2 border-r border-line px-3" style={{ gridColumn: 1, gridRow: 1 }}>
         <button
           type="button"
           onClick={toggle}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-[#17191C] bg-accent text-accent-ink transition hover:bg-accent-hover"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-[#17191C] bg-accent text-accent-ink transition hover:bg-accent-hover"
           aria-label={playing ? 'Pause forecast' : 'Play forecast'}
         >
           {playing ? <Pause size={13} fill="currentColor" /> : <Play size={13} className="ml-0.5" fill="currentColor" />}
@@ -305,11 +306,6 @@ function Logbook({ analysis, selectedRouteId, onSelectRoute, gutter }: Props) {
           <RotateCcw size={12} />
         </button>
         <HourReadout departure={analysis.query.departure_utc} />
-        <span className="ml-auto text-right text-[10px] font-black uppercase leading-tight tracking-[0.08em] text-ink-3">
-          Trip log
-          <br />
-          <span className="font-bold tracking-[0.04em]">risk at the truck</span>
-        </span>
       </div>
       <div className="relative" style={{ gridColumn: 2, gridRow: 1 }} aria-hidden>
         <div className="absolute inset-y-0" style={{ left: PAD, right: PAD }}>
@@ -323,10 +319,10 @@ function Logbook({ analysis, selectedRouteId, onSelectRoute, gutter }: Props) {
           {HOURS.filter((h) => h % 6 === 0).map((h) => (
             <span
               key={h}
-              className="num absolute top-[5px] text-[10px] font-black text-ink-2"
+              className="num absolute top-[4px] whitespace-nowrap text-[10px] font-black text-ink-2"
               style={{ left: pct(h), transform: h === 0 ? 'none' : h === MAX_HOUR ? 'translateX(-100%)' : 'translateX(-50%)' }}
             >
-              +{h}H
+              +{h}H <span className="font-semibold uppercase text-ink-3">{clockFmt.format(departure + h * 3_600_000)}</span>
             </span>
           ))}
         </div>
@@ -338,24 +334,6 @@ function Logbook({ analysis, selectedRouteId, onSelectRoute, gutter }: Props) {
           <RouteRowCells key={r.id} route={r} row={i + 2} selected={selected} onSelect={onSelectRoute} trackRef={(el) => (rowRefs.current[i] = el)} />
         );
       })}
-
-      {/* Local clock under the axis, so +6H also reads as a time of day. */}
-      <div className="flex items-center border-r border-t border-line px-3 text-[9.5px] font-black uppercase tracking-[0.08em] text-ink-3" style={{ gridColumn: 1, gridRow: rows }}>
-        Local time {tzShort(new Date(departure))}
-      </div>
-      <div className="relative border-t border-line" style={{ gridColumn: 2, gridRow: rows }} aria-hidden>
-        <div className="absolute inset-y-0" style={{ left: PAD, right: PAD }}>
-          {HOURS.filter((h) => h % 6 === 0).map((h) => (
-            <span
-              key={h}
-              className="num absolute top-[3px] whitespace-nowrap text-[9.5px] font-semibold uppercase text-ink-3"
-              style={{ left: pct(h), transform: h === 0 ? 'none' : h === MAX_HOUR ? 'translateX(-100%)' : 'translateX(-50%)' }}
-            >
-              {clockFmt.format(departure + h * 3_600_000)}
-            </span>
-          ))}
-        </div>
-      </div>
 
       <Scrubber rows={rows} onSeek={seek} rowRefs={rowRefs} routes={routes} onSelect={onSelectRoute} />
     </section>

@@ -27,7 +27,7 @@ function Btn({ label, onClick, disabled, pressed, children }: { label: string; o
       aria-label={label}
       aria-expanded={pressed}
       title={label}
-      className={`flex h-9 w-9 items-center justify-center transition hover:bg-hover hover:text-ink disabled:opacity-40 ${
+      className={`flex h-8 w-8 items-center justify-center transition hover:bg-hover hover:text-ink disabled:opacity-40 ${
         pressed ? 'bg-ink text-panel hover:bg-ink hover:text-panel' : 'text-ink-2'
       }`}
     >
@@ -65,7 +65,7 @@ export default function MapControls({ style, layers, onLayersChange, onZoomIn, o
         </Btn>
       </div>
       {open && (
-        <div className="panel absolute right-11 top-[108px] w-52 p-1.5">
+        <div className="panel absolute right-10 top-[96px] w-52 p-1.5">
           {LAYER_LABELS.map(({ key, label }) => (
             <label key={key} className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-[13px] hover:bg-hover">
               <span>{label}</span>

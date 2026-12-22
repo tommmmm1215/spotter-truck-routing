@@ -94,7 +94,9 @@ Frontend `frontend/src/`:
 - Every badge or alert must derive from API data. No hard-coded status strings.
 - Layout (`App.tsx`) is a ruled grid, not cards floating on the map: column 1 (280 px) holds words, column 2
   pictures. Row 1 = sidebar | map; row 2 = the trip log (`components/logbook`), whose route labels sit under the
-  sidebar and whose hour axis starts where the map does. Keep that alignment. The only box on the map is the
-  map key (bottom-left) and the icon toolbar. Must work at 1366×640.
+  sidebar and whose hour axis starts where the map does. Keep that alignment. The only boxes on the map are
+  the map key (a one-line strip, bottom-left) and the icon toolbar. Must work at 1366×640. Map area comes first:
+  keep the navbar at 44 px and log rows at 34 px, and don't add decoration (textures, shimmer, plates on headings).
+  Sidebar sections are separated by hairlines, not boxes.
 - The trip log draws each route on five tier lanes (No Travel on top) with a step line, so tier reads from
   position as well as colour. Hour ownership is half-way between checkpoints, as in `checkpointAt`.
