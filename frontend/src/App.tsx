@@ -18,7 +18,7 @@ import type { Analysis, AnalyzeRequest, Metric } from './types';
  * above the log's route labels and the map above the log's hour grid, so the log's time axis
  * starts exactly where the map does. Panels are flush and ruled, not cards floating on the map.
  */
-const COLUMN_W = 320;
+const COLUMN_W = 280;
 const EDGE = 12;
 /** Width reserved on the right for the map's icon toolbar, so fitted routes never sit under it. */
 const CONTROLS_W = 48;
@@ -102,7 +102,7 @@ export default function App() {
           style={{ gridTemplateColumns: `${sidebarVisible ? COLUMN_W : 0}px minmax(0, 1fr)`, gridTemplateRows: 'minmax(0, 1fr) auto' }}
         >
           <aside
-            className={`min-h-0 overflow-hidden bg-panel ${sidebarVisible ? 'border-r border-line' : ''}`}
+            className={`dispatch-bg min-h-0 overflow-hidden bg-panel ${sidebarVisible ? 'border-r border-line' : ''}`}
             style={{ gridColumn: 1, gridRow: 1 }}
             aria-hidden={!sidebarVisible}
           >
@@ -122,7 +122,7 @@ export default function App() {
             )}
           </aside>
 
-          <section className="relative min-h-0" style={{ gridColumn: 2, gridRow: 1 }}>
+          <section className={`relative min-h-0${sidebarVisible ? ' map-edge' : ''}`} style={{ gridColumn: 2, gridRow: 1 }}>
             <MapView
               theme={theme}
               analysis={analysis}

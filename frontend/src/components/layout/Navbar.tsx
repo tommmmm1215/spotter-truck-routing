@@ -41,7 +41,7 @@ function Mark({ size = 30 }: { size?: number }) {
 export default function Navbar({ tab, onTab, checkpointCount, theme, onTheme, mapOnly, onToggleMapOnly, onHelp, health, healthError }: Props) {
   return (
     <header
-      className="relative z-20 grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 bg-sign px-4 text-white"
+      className="sign-shimmer relative z-20 grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 bg-sign px-4 text-white"
       style={{ boxShadow: 'inset 0 -3px 0 var(--sign), inset 0 -4.5px 0 rgba(255,255,255,0.85)', ['--focus' as string]: '#fff' }}
     >
       <div className="flex min-w-0 items-center gap-2.5">
@@ -67,7 +67,7 @@ export default function Navbar({ tab, onTab, checkpointCount, theme, onTheme, ma
             {t.id === 'checkpoints' && checkpointCount > 0 && (
               <span className="num rounded-[3px] bg-white px-1.5 pb-px pt-0.5 text-[10px] font-black text-sign">{checkpointCount}</span>
             )}
-            {tab === t.id && <span className="absolute inset-x-0 bottom-[7px] h-[3px] rounded-[1px] bg-accent" />}
+            {tab === t.id && <span className="tab-indicator absolute inset-x-0 bottom-[7px] h-[3px] rounded-[1px] bg-accent" />}
           </button>
         ))}
       </nav>

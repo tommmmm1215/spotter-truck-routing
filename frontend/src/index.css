@@ -118,6 +118,7 @@ body {
   .field {
     @apply w-full rounded-md border border-line bg-input px-3 py-2.5 text-sm text-ink outline-none transition;
     @apply placeholder:text-ink-3 focus:border-ink;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
   }
   /* Sign-style field labels: uppercase with open tracking. */
   .label {
@@ -128,7 +129,7 @@ body {
   }
   .scroll-thin {
     scrollbar-width: thin;
-    scrollbar-color: var(--panel-border) transparent;
+    scrollbar-color: color-mix(in srgb, var(--accent) 25%, var(--panel-border)) transparent;
   }
 }
 
@@ -169,6 +170,180 @@ body {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* ─── Micro-interactions ─── */
+button:not(:disabled):active {
+  transform: translateY(0.5px);
+}
+
+.field:focus {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 0 0 0 3px color-mix(in srgb, var(--focus) 12%, transparent);
+}
+[data-theme='dark'] .field {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+[data-theme='dark'] .field:focus {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.sign-preset {
+  background-image: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.12) 0%,
+    transparent 40%,
+    rgba(0, 0, 0, 0.1) 100%
+  );
+}
+
+/* Loading: radar-sweep across the CTA button */
+@keyframes scan-sweep {
+  0%   { background-position: -100% 0; }
+  100% { background-position: 200% 0; }
+}
+.cta-loading {
+  background-image: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--accent) 35%,
+    color-mix(in srgb, var(--accent) 70%, white) 50%,
+    var(--accent) 65%,
+    var(--accent) 100%
+  );
+  background-size: 200% 100%;
+  animation: scan-sweep 1.8s ease-in-out infinite;
+}
+
+/* Entrance: children slide up and fade in with a stagger */
+@keyframes slide-up-fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.stagger-in > * {
+  animation: slide-up-fade 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.stagger-in > *:nth-child(2) { animation-delay: 60ms; }
+.stagger-in > *:nth-child(3) { animation-delay: 120ms; }
+.stagger-in > *:nth-child(4) { animation-delay: 180ms; }
+.stagger-in > *:nth-child(5) { animation-delay: 240ms; }
+.stagger-in > *:nth-child(6) { animation-delay: 300ms; }
+.stagger-in > *:nth-child(7) { animation-delay: 360ms; }
+
+/* Tab indicator slide-in */
+@keyframes scale-x-in {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.tab-indicator {
+  animation: scale-x-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Retro-reflective shimmer on the sign-green navbar */
+@keyframes sign-shimmer {
+  0%, 85%  { transform: translateX(-100%); }
+  100%     { transform: translateX(250%); }
+}
+.sign-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.04) 44%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.04) 56%,
+    transparent 62%
+  );
+  transform: translateX(-100%);
+  animation: sign-shimmer 10s ease-in-out infinite;
+  animation-delay: 3s;
+  pointer-events: none;
+}
+
+/* Depth shadow at the sidebar-to-map edge */
+.map-edge::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 10px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.04), transparent);
+  pointer-events: none;
+  z-index: 10;
+}
+[data-theme='dark'] .map-edge::before {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.12), transparent);
+}
+
+/* Dispatch console texture: ruled-paper lines in light, map-grid in dark */
+.dispatch-bg {
+  background-image: linear-gradient(rgba(0, 0, 0, 0.025) 1px, transparent 1px);
+  background-size: 100% 28px;
+  background-position: 0 -0.5px;
+}
+[data-theme='dark'] .dispatch-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 0%, transparent 100px);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+
+/* Road-marking separator: dashed amber line instead of a plain rule */
+.road-stripe {
+  border-top: 2px dashed color-mix(in srgb, var(--accent) 50%, var(--panel-border));
+}
+
+/* Guide-sign plate for section labels — green field, white inner keyline, white text */
+.sign-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--sign);
+  color: #fff;
+  padding: 3px 8px 2px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px var(--sign), inset 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+}
+
+/* Instrument-panel stat readout — sunken bezel with emphasized numbers */
+.stat-readout {
+  background: var(--input);
+  border-radius: 5px;
+  padding: 5px 8px 4px;
+  border: 1px solid var(--panel-border);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+[data-theme='dark'] .stat-readout {
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+/* Sunken control-panel tray for the primary action */
+.cta-tray {
+  background: color-mix(in srgb, var(--input) 50%, var(--panel));
+  border-top: 1.5px solid var(--panel-border);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+[data-theme='dark'] .cta-tray {
+  background: color-mix(in srgb, var(--input) 80%, var(--panel));
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Recommendation sign — full green road-sign panel with white keyline */
+.sign-rec {
+  background: var(--sign);
+  color: #fff;
+  border-radius: 5px;
+  padding: 8px 10px;
+  box-shadow: inset 0 0 0 1px var(--sign), inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+[data-theme='dark'] .sign-rec {
+  box-shadow: inset 0 0 0 1px var(--sign), inset 0 0 0 2px rgba(255, 255, 255, 0.45);
 }
 
 /* HTML markers: origin (A) as a guide sign, destination (B) in asphalt, the truck as a yellow disc. */

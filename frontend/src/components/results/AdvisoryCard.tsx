@@ -33,8 +33,8 @@ export default function AdvisoryCard({ advisory, notice }: { advisory: Advisory;
   const { tier } = SIGN[advisory.level];
   return (
     <div
-      className="flex gap-2.5 rounded-md px-3 py-2.5"
-      style={{ background: `color-mix(in srgb, var(--tier-${tier}) 10%, var(--panel))` }}
+      className="flex gap-2.5 rounded-md border border-line px-3 py-2.5"
+      style={{ background: `color-mix(in srgb, var(--tier-${tier}) 10%, var(--panel))`, borderLeftWidth: 4, borderLeftColor: `var(--tier-${tier})` }}
       role="status"
     >
       <SignShape level={advisory.level} />

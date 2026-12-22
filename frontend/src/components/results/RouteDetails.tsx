@@ -11,7 +11,7 @@ function Stat({ label, value, title }: { label: string; value: string; title?: s
   return (
     <div className="min-w-0" title={title}>
       <div className="text-[10px] font-bold uppercase tracking-[0.06em] text-ink-3">{label}</div>
-      <div className="num truncate text-[14px] font-extrabold">{value}</div>
+      <div className="num truncate text-[13px] font-extrabold">{value}</div>
     </div>
   );
 }
@@ -20,7 +20,7 @@ function Stat({ label, value, title }: { label: string; value: string; title?: s
 function Peak({ icon: Icon, label, value, digits, scale, extra }: { icon: typeof Wind; label: string; value: number | null; digits: number; scale: Scale; extra?: string }) {
   const tier = value == null ? null : tierOf(scale, value);
   return (
-    <div className="min-w-0 rounded-md border border-line bg-input px-2.5 py-2" title={`Highest ${label.toLowerCase()} at ETA on this route${extra ? ` (${extra})` : ''}`}>
+    <div className="min-w-0 rounded-md border border-line bg-input px-2.5 py-2" style={{ borderLeftWidth: 3, borderLeftColor: `var(--tier-${tier ?? 'na'})` }} title={`Highest ${label.toLowerCase()} at ETA on this route${extra ? ` (${extra})` : ''}`}>
       <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.06em] text-ink-3">
         <Icon size={12} /> {label}
       </div>
@@ -40,18 +40,19 @@ export default function RouteDetails({ route, rules }: { route: RouteResult; rul
   const m = route.metrics;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {route.recommendation_reason && (
-        <div className="rounded-md border-[1.5px] border-line px-3 pb-2 pt-2 text-xs leading-snug">
-          {route.recommended ? (
-            <span className="mb-1 inline-block rounded-[3px] bg-accent px-1.5 pb-px pt-[3px] text-[10px] font-black uppercase tracking-[0.06em] text-accent-ink">
-              Recommended
-            </span>
-          ) : (
+        route.recommended ? (
+          <div className="sign-rec text-xs leading-snug">
+            <div className="mb-1 text-[10px] font-black uppercase tracking-[0.06em] text-white/90">Recommended</div>
+            <p className="text-white/85">{route.recommendation_reason}</p>
+          </div>
+        ) : (
+          <div className="rounded-md border-[1.5px] border-line px-3 pb-2 pt-2 text-xs leading-snug">
             <div className="mb-0.5 text-[10px] font-black uppercase tracking-[0.06em] text-ink-3">Why it ranks #{route.rank}</div>
-          )}
-          <p className="text-ink-2">{route.recommendation_reason}</p>
-        </div>
+            <p className="text-ink-2">{route.recommendation_reason}</p>
+          </div>
+        )
       )}
 
       <div className="grid grid-cols-3 gap-2">
@@ -77,9 +78,9 @@ export default function RouteDetails({ route, rules }: { route: RouteResult; rul
       </div>
 
       <div>
-        <div className="mb-1.5 flex items-baseline justify-between text-[11px]">
-          <span className="font-bold uppercase tracking-[0.06em] text-[10px] text-ink-2">Peak conditions at ETA</span>
-          {m.avg_risk_score != null && <span className="num text-ink-3">avg risk {m.avg_risk_score.toFixed(2)} / 4</span>}
+        <div className="mb-1.5 flex items-center justify-between">
+          <span className="sign-label">Peak conditions at ETA</span>
+          {m.avg_risk_score != null && <span className="num text-[11px] text-ink-3">avg risk {m.avg_risk_score.toFixed(2)} / 4</span>}
         </div>
         <div className="grid grid-cols-3 gap-2">
           <Peak icon={Wind} label="Wind" value={m.peak_wind_mph} digits={0} scale={rules.wind} extra={m.peak_gust_mph != null ? `peak gust ${fmtNum(m.peak_gust_mph, 0, 'mph')}` : undefined} />
@@ -96,7 +97,7 @@ export default function RouteDetails({ route, rules }: { route: RouteResult; rul
 
       {route.highway_segments.length > 0 && (
         <div>
-          <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.06em] text-ink-2">Highways driven</div>
+          <div className="sign-label mb-1.5">Highways driven</div>
           <div className="flex flex-wrap gap-x-3 gap-y-1.5">
             {route.highway_segments.map((h) => (
               <span key={h.name} className="num inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink-2">

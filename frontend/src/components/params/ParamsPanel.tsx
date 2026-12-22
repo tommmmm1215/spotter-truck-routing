@@ -77,8 +77,8 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
 
   return (
     <form onSubmit={submit} className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-4 pb-2 pt-4">
-        <h2 className="pt-0.5 text-[15px] font-black uppercase tracking-[0.05em]">Route Parameters</h2>
+      <div className="flex items-center justify-between px-3 pb-2 pt-3">
+        <h2 className="sign-label">Route Parameters</h2>
         {onBack && (
           <button type="button" onClick={onBack} className="flex items-center gap-1 text-xs font-bold text-ink-2 hover:text-ink hover:underline">
             <ArrowLeft size={12} /> Results
@@ -86,7 +86,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
         )}
       </div>
 
-      <div className="scroll-thin flex-1 space-y-3.5 overflow-y-auto px-4 pb-3">
+      <div className="scroll-thin stagger-in flex-1 space-y-2.5 overflow-y-auto px-3 pb-3">
         <div className="space-y-2.5">
           <PlaceInput badge="A" label="Origin" value={origin} onChange={setOrigin} placeholder="Chicago, IL" />
           <PlaceInput
@@ -112,7 +112,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5 rounded-md bg-input p-1.5" style={{ boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.12)' }}>
           {PRESETS.map((p) => (
             <button
               key={p.label}
@@ -121,7 +121,7 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
                 setOrigin({ text: p.origin.label, place: p.origin });
                 setDestination({ text: p.destination.label, place: p.destination });
               }}
-              className="rounded-[4px] bg-sign px-2.5 pb-[3px] pt-[5px] text-[11px] font-extrabold uppercase tracking-[0.05em] text-white transition hover:bg-sign-deep"
+              className="sign-preset rounded-[4px] bg-sign px-2.5 pb-[3px] pt-[5px] text-[11px] font-extrabold uppercase tracking-[0.05em] text-white transition hover:bg-sign-deep"
               style={{ boxShadow: 'inset 0 0 0 1.5px var(--sign), inset 0 0 0 2.5px rgba(255,255,255,0.9)' }}
             >
               {p.label}
@@ -207,15 +207,15 @@ function ParamsPanel({ loading, error, onAnalyze, onBack }: Props) {
         )}
       </div>
 
-      <div className="border-t border-line px-4 py-3">
+      <div className="cta-tray px-3 py-2.5">
         <button
           type="submit"
           disabled={!canSubmit}
-          className="flex w-full items-center justify-center gap-2 rounded-md border-2 border-[#17191C] bg-accent pb-2 pt-2.5 text-sm font-black uppercase tracking-[0.06em] text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+          className={`flex w-full items-center justify-center gap-2 rounded-md border-2 border-[#17191C] bg-accent pb-2 pt-2.5 text-sm font-black uppercase tracking-[0.06em] text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60${loading ? ' cta-loading' : ''}`}
         >
           {loading ? (
             <>
-              <Loader2 size={16} className="animate-spin" /> Analyzing routes & forecasts…
+              <Loader2 size={16} className="animate-spin" /> Scanning corridors…
             </>
           ) : (
             <>
