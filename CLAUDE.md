@@ -92,7 +92,7 @@ Frontend `frontend/src/`:
   colours are for fills, lines and the map. Keyboard focus uses the global `:focus-visible` ring.
   Inline separators use `<Sep />` (`.sep` in HTML strings), not a `·` character.
 - Every badge or alert must derive from API data. No hard-coded status strings.
-- Layout (`App.tsx`) is a ruled grid, not cards floating on the map: column 1 (320 px) holds words, column 2
+- Layout (`App.tsx`) is a ruled grid, not cards floating on the map: column 1 (280 px) holds words, column 2
   pictures. Row 1 = sidebar | map; row 2 = the trip log (`components/logbook`), whose route labels sit under the
   sidebar and whose hour axis starts where the map does. Keep that alignment. The only box on the map is the
   map key (bottom-left) and the icon toolbar. Must work at 1366×640.
