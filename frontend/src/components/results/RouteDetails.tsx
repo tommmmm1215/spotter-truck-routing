@@ -39,7 +39,7 @@ function Peak({ icon: Icon, label, value, digits, scale, extra }: { icon: typeof
   );
 }
 
-/** Everything about the selected route that its trip-log row leaves out. */
+/** Everything about the selected route that its row in the deck leaves out. */
 export default function RouteDetails({ route, rules }: { route: RouteResult; rules: Rules }) {
   const m = route.metrics;
   const mix: { tier: Tier | null; label: string; miles: number }[] = [
@@ -50,8 +50,8 @@ export default function RouteDetails({ route, rules }: { route: RouteResult; rul
   return (
     <div className="space-y-2.5">
       <div>
-        <h3 className="flex items-center gap-2 text-[13px] font-extrabold">
-          <span className="num flex h-[18px] w-[18px] items-center justify-center rounded-[3px] pt-0.5 text-[11px] font-black text-white" style={{ background: `var(--route-${route.rank})` }}>
+        <h3 className="flex items-baseline gap-2 pr-8 text-[15px] font-bold">
+          <span className="wide num text-[20px] font-extrabold" style={{ color: `var(--route-${route.rank})` }}>
             {route.rank}
           </span>
           {route.recommended ? 'Recommended route' : route.recommendation_reason ? `Why it ranks #${route.rank}` : `Alternative, ranked #${route.rank}`}

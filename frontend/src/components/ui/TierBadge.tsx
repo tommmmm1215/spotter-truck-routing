@@ -11,10 +11,10 @@ export default function TierBadge({ tier, size = 'sm' }: { tier: Tier | null | u
   const key = tier == null ? 'na' : tier;
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] font-bold uppercase tracking-[0.04em] ${
-        size === 'xs' ? 'px-1.5 pb-[1px] pt-[3px] text-[10.5px]' : 'px-2 pb-0.5 pt-1 text-[11px]'
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-semibold ${
+        size === 'xs' ? 'text-xs' : 'text-[13px]'
       }`}
-      style={{ color: `var(--tier-${key}-text)`, background: `color-mix(in srgb, var(--tier-${key}) 14%, transparent)` }}
+      style={{ color: `var(--tier-${key}-text)` }}
     >
       <TierGlyph tier={tier} size={size === 'xs' ? 9 : 10} />
       {tierLabel(tier)}

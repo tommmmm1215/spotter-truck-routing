@@ -21,23 +21,23 @@ It never substitutes fake weather.
 
 | Requirement | Where |
 | --- | --- |
-| Origin, destination, departure time, load weight | Sidebar form (swaps to results after analysis; *Edit* brings it back). Place autocomplete, `lat, lon` input, CHI→DEN / DAL→ATL / SEA→SLC presets |
+| Origin, destination, departure time, load weight | Trip bar across the top, always editable. Place autocomplete, `lat, lon` input, and three example trips that run in one click |
 | 3 route options from a routing API | `services/routing.py`: OSRM alternatives, plus lateral-waypoint detours when OSRM returns fewer than 3 |
 | Weather every 10 / 25 / 50 mi at each checkpoint's ETA | `services/geo.py` (sampling, ETA) + `services/weather.py` (sampling the forecast at the ETA) |
 | Risk from the rule table + load rules | `services/risk.py` (pure, exhaustively tested) |
 | Recommend the best route | `services/ranking.py`, with a reason generated from the real comparison |
-| Routes, checkpoints, risk, ETAs, summaries on a map | MapLibre map: route lines with a hover summary (distance, time, arrival, peak and average risk, miles per tier), checkpoints coloured by tier with ETA popups, and a card on the truck marker with wind, rain and snow at the log hour. Sidebar: peak wind/rain/snow per route with their tiers and wind/rain/snow per checkpoint. **Trip log** under the map: every route over 0–48 h with the tier the truck meets at each hour. Plus the **Weather Checkpoints** table |
-| Weather heatmap along the corridor, 0–48 h slider | Corridor grid from the API, scrubbed from the trip log (drag, click or arrow keys); the browser blends hourly values with no requests per tick |
+| Routes, checkpoints, risk, ETAs, summaries on a map | MapLibre map: route lines with a hover summary (distance, time, arrival, peak and average risk, miles per tier), checkpoints coloured by tier with ETA popups, and a card on the truck marker with wind, rain and snow at the chosen hour. **Deck** under the map: every route as a straight road over 0–48 h that widens and changes colour with the tier the truck meets, next to its worst wind, rain and snow. *Route details* opens the reasons, miles per tier and checkpoints to watch. *All checkpoints* opens the full table |
+| Weather heatmap along the corridor, 0–48 h slider | Corridor grid from the API, scrubbed from the deck (drag, click or arrow keys); the browser blends hourly values with no requests per tick |
 
 ## Architecture
 
 ```text
 React + TypeScript (Vite, Tailwind, MapLibre GL)              Django + DRF (stateless, no DB)
 ┌──────────────────────────────────────┐   POST /api/routes/analyze/   ┌──────────────────────────────────────────┐
-│ ParamsPanel ─ PlaceInput ─ presets   │ ────────────────────────────▶ │ serializers.py   validate inputs (400)   │
+│ TripBar ─ PlaceInput ─ examples      │ ────────────────────────────▶ │ serializers.py   validate inputs (400)   │
 │ MapView     ─ routes, checkpoints,   │                               │ analysis.py      orchestrates:           │
 │               heatmap, truck marker  │ ◀──────────────────────────── │   geocoding.py   Photon → Open-Meteo     │
-│ Logbook (routes × 0–48 h, scrubber)  │   routes + checkpoints +      │   routing.py     OSRM, 3 distinct routes │
+│ Deck    (routes × 0–48 h, scrubber)  │   routes + checkpoints +      │   routing.py     OSRM, 3 distinct routes │
 │ ResultsPanel / CheckpointsTable      │   ranking + heatmap grid      │   geo.py         Haversine, ETAs         │
 └──────────────────────────────────────┘                               │   weather.py     Open-Meteo, batched     │
             GET /api/geocode/?q=   GET /api/health/                    │   risk.py        tiers + load rules      │
@@ -228,10 +228,9 @@ backend/
     tests/                risk boundaries, load rules, units, ETA sampling, weather timing, ranking, API
 frontend/src/
   components/map/         MapView (single map instance), layers, popup, icon toolbar, map key (heatmap metric + legend)
-  components/logbook/     trip log: one row per route over 0–48 h (five tier lanes, like a driver's log), playhead scrubber
-  components/params/      route parameters form, place autocomplete
-  components/results/     trip summary, advisory, selected-route details, checkpoints to watch
-  components/layout/      navbar, service-health popover, help
+  components/deck/        verdict, routes as straightened roads over 0–48 h, playhead scrubber, worst readings
+  components/results/     route details drawer, checkpoints to watch
+  components/layout/      trip bar, place autocomplete, service-health popover, help
   components/checkpoints/ Weather Checkpoints table
   lib/                    API client, palette, risk helpers, formatting
   hooks/                  theme, health polling, playback store

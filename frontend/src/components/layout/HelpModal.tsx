@@ -32,18 +32,18 @@ export default function HelpModal({ onClose }: { onClose: () => void }) {
       >
         <div className="mb-4 flex items-start justify-between">
           <div>
-            <h2 id="help-title" className="pt-0.5 text-lg font-black uppercase tracking-[0.04em]">
+            <h2 id="help-title" className="wide text-xl font-extrabold tracking-[-0.02em]">
               How routes are scored
             </h2>
             <p className="text-sm text-ink-2">Every checkpoint uses the forecast for the hour the truck reaches it, not the weather at departure.</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-md p-1.5 text-ink-2 hover:bg-hover hover:text-ink" aria-label="Close help">
+          <button type="button" onClick={onClose} className="rounded-[3px] p-1.5 text-ink-2 hover:bg-hover hover:text-ink" aria-label="Close help">
             <X size={18} />
           </button>
         </div>
 
-        <h3 className="mb-2 text-[12px] font-black uppercase tracking-[0.06em]">Weather thresholds</h3>
-        <div className="overflow-x-auto rounded-md border border-line">
+        <h3 className="mb-2 text-[14px] font-bold">Weather thresholds</h3>
+        <div className="overflow-x-auto rounded-[3px] border border-line">
           <table className="num w-full text-left text-xs">
             <thead className="bg-input">
               <tr>
@@ -76,7 +76,7 @@ export default function HelpModal({ onClose }: { onClose: () => void }) {
 
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <div>
-            <h3 className="mb-2 text-[12px] font-black uppercase tracking-[0.06em]">Load rules (sustained wind)</h3>
+            <h3 className="mb-2 text-[14px] font-bold">Load rules (sustained wind)</h3>
             <ul className="space-y-1.5 text-xs text-ink-2">
               <li><b className="text-ink">≥ 55 mph</b> → No Travel for any load</li>
               <li><b className="text-ink">45–54 mph</b> and load <b className="text-ink">&gt; 30,000 lb</b> → No Travel</li>
@@ -85,7 +85,7 @@ export default function HelpModal({ onClose }: { onClose: () => void }) {
             </ul>
           </div>
           <div>
-            <h3 className="mb-2 text-[12px] font-black uppercase tracking-[0.06em]">Recommendation order</h3>
+            <h3 className="mb-2 text-[14px] font-bold">Recommendation order</h3>
             <ol className="list-decimal space-y-1.5 pl-4 text-xs text-ink-2">
               <li>Any route without No Travel miles beats every route with them.</li>
               <li>Fewest Severe + No Travel miles (ties: fewer No Travel miles).</li>
@@ -96,7 +96,7 @@ export default function HelpModal({ onClose }: { onClose: () => void }) {
           </div>
         </div>
 
-        <h3 className="mb-2 mt-5 text-[12px] font-black uppercase tracking-[0.06em]">Data & timing</h3>
+        <h3 className="mb-2 mt-5 text-[14px] font-bold">Data & timing</h3>
         <ul className="space-y-1.5 text-xs text-ink-2">
           <li>Routes: OSRM (3 alternatives requested; missing ones are built from lateral waypoints and de-duplicated by overlap).</li>
           <li>Weather: Open-Meteo hourly, mph and in/hr. Wind is interpolated to the ETA; rain and snow use the hourly bucket the ETA falls in.</li>

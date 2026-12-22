@@ -50,7 +50,7 @@ export default function MapControls({ style, layers, onLayersChange, onZoomIn, o
 
   return (
     <div className="absolute z-10" style={style} ref={ref}>
-      <div className="panel flex flex-col divide-y divide-[var(--panel-border)] overflow-hidden !rounded-md">
+      <div className="panel flex flex-col overflow-hidden">
         <Btn label="Zoom in" onClick={onZoomIn}>
           <Plus size={16} />
         </Btn>
@@ -67,11 +67,11 @@ export default function MapControls({ style, layers, onLayersChange, onZoomIn, o
       {open && (
         <div className="panel absolute right-10 top-[96px] w-52 p-1.5">
           {LAYER_LABELS.map(({ key, label }) => (
-            <label key={key} className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-[13px] hover:bg-hover">
+            <label key={key} className="flex cursor-pointer items-center justify-between rounded-[3px] px-2 py-1.5 text-[13px] hover:bg-hover">
               <span>{label}</span>
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-[#0B6B3A]"
+                className="h-4 w-4 accent-[var(--text)]"
                 checked={layers[key]}
                 onChange={(e) => onLayersChange({ ...layers, [key]: e.target.checked })}
               />

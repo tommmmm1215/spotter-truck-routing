@@ -4,34 +4,30 @@
 @tailwind utilities;
 
 /*
- * Design language: US highway signage on a road-atlas page.
- * Guide-sign green for chrome, warning-sign yellow for the one primary action (black text),
- * asphalt for ink, atlas paper for surfaces. Route colours come from the MUTCD service (blue),
- * recreation (brown) and a magenta that is CVD-separable from both and from every risk tier.
+ * Design language: the road is the interface. A white trip line on top, a tinted road map, and an
+ * asphalt deck where each route is pulled straight and widens as the weather worsens.
+ * Yellow is road paint: the primary action, the playhead, the truck and the recommended route.
  * Risk-tier colours are semantic and never reused for anything else.
- * Light is the default; dark ("night highway") overrides via [data-theme="dark"].
+ * The deck sets data-theme="dark" on itself, so everything inside it uses the dark tokens.
  */
 :root {
   color-scheme: light;
-  --canvas: #e9e4d8;
-  --panel: #fcfaf5;
-  --panel-border: #d6cebd;
-  --panel-shadow: 0 1px 0 rgba(23, 25, 28, 0.06), 0 6px 18px rgba(23, 25, 28, 0.08);
-  --input: #f3efe5;
-  --hover: #ece6d8;
-  --text: #17191c;
-  --text-2: #4a4e54;
-  --text-3: #5c6168;
-  --focus: #17191c;
+  --canvas: #e8ecf0;
+  --panel: #ffffff;
+  --panel-border: #d5dbe3;
+  --panel-shadow: 0 8px 28px rgba(26, 29, 38, 0.16);
+  --input: #f1f4f7;
+  --hover: #e6ebf0;
+  --text: #1a1d26;
+  --text-2: #474d5c;
+  --text-3: #5f6676;
+  --focus: #1a1d26;
 
-  --sign: #0b6b3a;
-  --sign-deep: #085530;
-  --accent: #f5b700;
-  --accent-hover: #e3a800;
-  --accent-ink: #17191c;
-  /* Accent as text on paper (AA); the yellow itself is only ever a fill. */
+  --accent: #ffc629;
+  --accent-hover: #ffd357;
+  --accent-ink: #1a1d26;
   --accent-text: #7a5200;
-  --asphalt: #2b2e33;
+  --asphalt: #22252e;
 
   --route-1: #1e5bb8;
   --route-2: #9a5a1e;
@@ -43,36 +39,33 @@
   --tier-3: #dc2626;
   --tier-4: #991b1b;
   --tier-na: #9ca3af;
-  /* Tier colours as *text* (WCAG AA 4.5:1 on panel, input and their own tints). */
+  /* Tier colours as *text* (WCAG AA 4.5:1 on panel and input). */
   --tier-0-text: #047854;
-  --tier-1-text: #906303;
+  --tier-1-text: #8a5f03;
   --tier-2-text: #b54409;
   --tier-3-text: #c62020;
   --tier-4-text: #991b1b;
-  --tier-na-text: #5c6168;
+  --tier-na-text: #5f6676;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #0f1113;
-  --panel: #17191c;
-  --panel-border: #2c3036;
-  --panel-shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
-  --input: #1f2226;
-  --hover: #25292e;
-  --text: #f2efe6;
-  --text-2: #bdb8ac;
-  --text-3: #9d988c;
-  --focus: #ffc21a;
+  --canvas: #14161c;
+  --panel: #22252e;
+  --panel-border: #3a3f4c;
+  --panel-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  --input: #2b2f3a;
+  --hover: #333846;
+  --text: #f0f2f6;
+  --text-2: #c0c5d1;
+  --text-3: #a0a6b5;
+  --focus: #ffc629;
 
-  --accent: #ffc21a;
-  --accent-hover: #ffcd47;
-  --accent-text: #ffc21a;
-  --asphalt: #2b2e33;
+  --accent-text: #ffc629;
 
-  --route-1: #5b8def;
-  --route-2: #c07a3a;
-  --route-3: #e0569a;
+  --route-1: #6f9df5;
+  --route-2: #d08c4c;
+  --route-3: #ee6fae;
 
   --tier-0: #34d399;
   --tier-1: #facc15;
@@ -83,11 +76,10 @@
   --tier-0-text: #34d399;
   --tier-1-text: #facc15;
   --tier-2-text: #fb923c;
-  --tier-3-text: #f26363;
-  --tier-4-text: #f65c76;
-  --tier-na-text: #9d988c;
+  --tier-3-text: #f87171;
+  --tier-4-text: #fb7185;
+  --tier-na-text: #a0a6b5;
 }
-
 html,
 body,
 #root {
@@ -105,25 +97,36 @@ body {
   margin: 0;
   background: var(--canvas);
   color: var(--text);
-  font-family: 'Overpass', ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 94%;
   -webkit-font-smoothing: antialiased;
 }
 
 @layer components {
-  /* Panels are printed sign blanks: small radius, crisp edge, a short drop. */
   .panel {
-    @apply rounded-[10px] border bg-panel border-line;
+    @apply rounded-[4px] bg-panel text-ink;
     box-shadow: var(--panel-shadow);
   }
   .field {
-    @apply w-full rounded-md border border-line bg-input px-3 pb-1.5 pt-2 text-[13px] text-ink outline-none transition;
-    @apply placeholder:text-ink-3 focus:border-ink;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    @apply w-full rounded-[3px] bg-input px-3 py-1.5 text-[13px] text-ink outline-none transition-colors;
+    @apply placeholder:text-ink-3 hover:bg-hover;
   }
-  /* Sign-style field labels: uppercase with open tracking. */
-  .label {
-    @apply mb-1 block text-[11px] font-bold uppercase tracking-[0.06em] text-ink-2;
+  /* One field of the trip bar: a small label over its value, the whole cell reacting to focus. */
+  .cell {
+    @apply flex min-w-0 flex-col justify-center border-l border-line px-3 transition-colors;
   }
+  .cell:hover { background: var(--input); }
+  .cell:focus-within { background: var(--input); box-shadow: inset 0 -3px 0 var(--accent); }
+  .cell-label { @apply block truncate text-[11px] leading-[15px] text-ink-3; }
+  .cell-input {
+    @apply w-full min-w-0 truncate border-0 bg-transparent p-0 text-[14px] font-semibold leading-[20px] text-ink outline-none;
+    @apply placeholder:font-normal placeholder:text-ink-3;
+  }
+  .cell-input:focus-visible { outline: none; }
+  .cell-input option { background: var(--panel); }
+  .cell-input::-webkit-inner-spin-button { display: none; }
+  /* Archivo's expanded cut, for the few things that should be read first. */
+  .wide { font-stretch: 118%; }
   .num {
     font-variant-numeric: tabular-nums;
   }
@@ -137,8 +140,7 @@ body {
 .maplibregl-popup-content {
   background: var(--panel);
   color: var(--text);
-  border: 1px solid var(--panel-border);
-  border-radius: 8px;
+  border-radius: 4px;
   box-shadow: var(--panel-shadow);
   padding: 12px 14px;
   font-family: inherit;
@@ -156,15 +158,42 @@ body {
 .maplibregl-ctrl-attrib a { color: var(--text-2) !important; }
 [data-theme='dark'] .maplibregl-ctrl-attrib-button { filter: invert(1); }
 
-/* Trip log (components/logbook): hours after arrival are hatched, like the unused part of a log sheet. */
-.log-hatch {
-  background: repeating-linear-gradient(135deg, var(--panel-border) 0 1px, transparent 1px 6px);
+/* ---- Deck (components/deck) ---- */
+.deck {
+  background: var(--asphalt);
+  color: var(--text);
 }
-.log-scrubber:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
+.scrubber:focus-visible { outline-offset: -2px; }
+.playhead {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  pointer-events: none;
 }
-
+.playhead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -5px;
+  border: 6px solid transparent;
+  border-top: 8px solid var(--accent);
+  border-bottom: 0;
+}
+/* Results arrive as if each road were being laid from the origin. */
+@keyframes road-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+.road-in { animation: road-in 0.9s cubic-bezier(0.3, 0, 0.1, 1) both; }
+@keyframes lane-run {
+  to { background-position-x: -44px; }
+}
+.lane-run {
+  background: repeating-linear-gradient(90deg, var(--accent) 0 24px, transparent 24px 44px);
+  animation: lane-run 0.8s linear infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -174,41 +203,22 @@ body {
   }
 }
 
-button:not(:disabled):active {
-  transform: translateY(0.5px);
-}
-
-.field:focus {
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 0 0 0 3px color-mix(in srgb, var(--focus) 12%, transparent);
-}
-[data-theme='dark'] .field {
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
-}
-[data-theme='dark'] .field:focus {
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-
-/* HTML markers: origin (A) as a guide sign, destination (B) in asphalt, the truck as a yellow disc. */
+/* HTML markers: the origin is an open ring, the destination a filled one, the truck a yellow disc. */
 .endpoint {
   z-index: 2;
   display: flex;
-  height: 26px;
-  width: 26px;
+  height: 24px;
+  width: 24px;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 900;
-  color: #fff;
+  border-radius: 999px;
+  border: 3px solid #1a1d26;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px #fff, 0 2px 8px rgba(0, 0, 0, 0.35);
 }
-.endpoint-a {
-  background: var(--sign);
-  box-shadow: inset 0 0 0 2px var(--sign), inset 0 0 0 3.5px #fff, 0 0 0 2px var(--panel), 0 2px 6px rgba(0, 0, 0, 0.35);
-}
-.endpoint-b {
-  background: #17191c;
-  box-shadow: inset 0 0 0 2px #17191c, inset 0 0 0 3.5px #fff, 0 0 0 2px var(--panel), 0 2px 6px rgba(0, 0, 0, 0.35);
-}
+.endpoint-a { background: #fff; color: #1a1d26; }
+.endpoint-b { background: #1a1d26; color: #fff; }
 .truck {
   position: relative;
   z-index: 1;
@@ -216,28 +226,22 @@ button:not(:disabled):active {
   width: 18px;
   border-radius: 999px;
   background: var(--accent);
-  border: 3px solid #17191c;
+  border: 3px solid #1a1d26;
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--route-color, var(--accent)) 45%, transparent), 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
-/*
- * Weather the truck meets at the forecast hour, styled as a variable message sign:
- * amber on black in both themes. Rides above the truck marker, clear of the route line.
- */
+/* Weather the truck meets at the forecast hour, on a piece of the deck's asphalt in both themes. */
 .truck-card {
   position: absolute;
-  left: 24px;
-  bottom: 14px;
-  padding: 5px 9px 3px;
-  border-radius: 5px;
-  border: 2px solid #3a3e44;
-  background: #0b0c0d;
-  color: #ffb000;
+  left: 20px;
+  bottom: 16px;
+  padding: 6px 10px;
+  border-radius: 3px;
+  background: #22252e;
+  color: #fff;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -245,8 +249,8 @@ button:not(:disabled):active {
 }
 .truck-card:empty { display: none; }
 /* Near the map's right edge the card flips so it never runs under the toolbar. */
-.truck-flip .truck-card { left: auto; right: 24px; }
-.truck-below .truck-card { bottom: auto; top: 14px; }
+.truck-flip .truck-card { left: auto; right: 20px; }
+.truck-below .truck-card { bottom: auto; top: 16px; }
 
 /* Separator dot between inline facts (see ui/Sep.tsx). */
 .sep {

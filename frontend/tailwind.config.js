@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Overpass', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         canvas: 'var(--canvas)',
@@ -14,7 +14,6 @@ export default {
         input: 'var(--input)',
         hover: 'var(--hover)',
         ink: { DEFAULT: 'var(--text)', 2: 'var(--text-2)', 3: 'var(--text-3)' },
-        sign: { DEFAULT: 'var(--sign)', deep: 'var(--sign-deep)' },
         accent: { DEFAULT: 'var(--accent)', hover: 'var(--accent-hover)', ink: 'var(--accent-ink)', text: 'var(--accent-text)' },
         asphalt: 'var(--asphalt)',
         route: { 1: 'var(--route-1)', 2: 'var(--route-2)', 3: 'var(--route-3)' },

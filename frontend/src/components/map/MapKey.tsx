@@ -15,11 +15,11 @@ interface Props {
 function MapKey({ metric, onMetricChange, rules, theme }: Props) {
   return (
     <div
-      className="absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-290px)] flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-line bg-panel py-1 pl-2.5 pr-3"
+      className="absolute panel bottom-2 left-2 z-10 flex max-w-[calc(100%-290px)] flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1"
       role="group"
       aria-label="Corridor heatmap"
     >
-      <span className="pt-0.5 text-[10px] font-black uppercase tracking-[0.06em] text-ink-2">Heatmap</span>
+      <span className="sr-only">Heatmap</span>
       <Segmented ariaLabel="Heatmap metric" size="sm" value={metric} onChange={onMetricChange} options={METRICS.map((m) => ({ value: m.id, label: m.label }))} />
       <Legend metric={metric} rules={rules} theme={theme} />
     </div>

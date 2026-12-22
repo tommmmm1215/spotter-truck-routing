@@ -19,7 +19,7 @@ function HealthDetails({ health, error }: Props) {
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs font-bold">Data sources</span>
+        <span className="text-[13px] font-bold">Data sources</span>
         {health && <span className="num text-[11px] text-ink-3">checked {new Date(health.checked_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
       </div>
       {error && <div className="text-xs text-ink-2">{error}. Start it with <code className="font-mono">python manage.py runserver</code>.</div>}
@@ -41,7 +41,7 @@ function HealthDetails({ health, error }: Props) {
   );
 }
 
-/** Navbar status pill; click it for the per-service breakdown. */
+/** Status light in the trip bar, with words only when something is wrong; click it for the per-service breakdown. */
 export default function HealthMenu({ health, error }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -67,10 +67,12 @@ export default function HealthMenu({ health, error }: Props) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex h-7 items-center gap-1.5 rounded-md border border-white/30 px-2.5 pt-0.5 text-xs font-bold text-white/90 transition hover:bg-white/10 hover:text-white"
+        aria-label={text}
+        title={text}
+        className="inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-[3px] px-2 text-xs font-semibold text-ink-2 transition-colors hover:bg-hover hover:text-ink"
       >
-        <span className="h-2 w-2 rounded-full ring-2 ring-white/90" style={{ background: state ? DOT[state] : 'var(--tier-na)' }} />
-        {text}
+        <span className="h-2.5 w-2.5 rounded-full" style={{ background: state ? DOT[state] : 'var(--tier-na)' }} />
+        {state !== 'ok' && text}
       </button>
       {open && (
         <div className="panel absolute right-0 top-full z-30 mt-2 w-64 p-3 text-ink">

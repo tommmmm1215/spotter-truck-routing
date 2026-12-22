@@ -10,17 +10,23 @@ export const PALETTE = {
     tier: ['#059669', '#CA8A04', '#EA580C', '#DC2626', '#991B1B'],
     unavailable: '#9CA3AF',
     casing: '#FFFFFF',
-    halo: '#17191C',
-    focus: '#17191C',
+    halo: '#1A1D26',
+    focus: '#1A1D26',
+    land: '#F0F2F4',
+    water: '#B4CAD9',
+    border: '#8E9BAA',
     basemap: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
   },
   dark: {
-    route: ['#5B8DEF', '#C07A3A', '#E0569A'],
+    route: ['#6F9DF5', '#D08C4C', '#EE6FAE'],
     tier: ['#34D399', '#FACC15', '#FB923C', '#EF4444', '#F43F5E'],
     unavailable: '#64748B',
-    casing: '#0F1113',
-    halo: '#F2EFE6',
-    focus: '#FFC21A',
+    casing: '#14161C',
+    halo: '#F0F2F6',
+    focus: '#FFC629',
+    land: '#2A2E39',
+    water: '#171A22',
+    border: '#5D6577',
     basemap: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
   },
 } as const satisfies Record<Theme, unknown>;
@@ -51,8 +57,8 @@ function banded(colors: [Rgb, Rgb, Rgb, Rgb, Rgb], alphas: [number, number][]): 
 }
 
 const hex = (h: string): Rgb => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-const ALPHA_LIGHT: [number, number][] = [[0.06, 0.3], [0.5, 0.62], [0.64, 0.74], [0.74, 0.84]];
-const ALPHA_DARK: [number, number][] = [[0.06, 0.26], [0.46, 0.58], [0.6, 0.7], [0.7, 0.82]];
+const ALPHA_LIGHT: [number, number][] = [[0.03, 0.16], [0.5, 0.62], [0.64, 0.74], [0.74, 0.84]];
+const ALPHA_DARK: [number, number][] = [[0.03, 0.14], [0.46, 0.58], [0.6, 0.7], [0.7, 0.82]];
 
 export const HEAT_GRADIENTS: Record<Theme, Record<Metric, Stop[]>> = {
   light: {

@@ -81,22 +81,21 @@ Frontend `frontend/src/`:
 - Python: type hints, dataclasses, module docstrings explain the *why*. New behaviour needs a test in
   `routing_engine/tests/` (mock `_query`, `get_json` or `analysis.fetch_hourly`; tests never hit the network).
 - TypeScript: strict mode. API shapes live in `src/types.ts` and must mirror `analysis.py`.
-- UI language is US highway signage: Overpass (the open Highway Gothic cut), uppercase bold headings and
-  labels, `tabular-nums` (`.num`) on metrics, squared corners (`.panel` 10px, fields and buttons `rounded-md`).
-  Guide-sign green `--sign` for the navbar, presets and the A marker. Yellow `--accent` is the only CTA colour
-  (black ink on it). Routes go by rank: blue, brown, magenta (validated for CVD). Interstate, US and state
-  shields come from `ui/Shield.tsx`, mileposts from `ui/MileMarker.tsx`, the truck card is a black VMS board.
+- UI language is "the road is the interface": Archivo (`.wide` = its expanded cut, for the few things read first),
+  sentence case, `tabular-nums` (`.num`) on metrics, 3-4 px corners. White trip bar, tinted road map, asphalt deck.
+  Yellow `--accent` is road paint: the primary action, playhead, truck and "Best". Never use it for a risk tier.
+  Routes go by rank: blue, brown, magenta (validated for CVD). Road shields come from `ui/Shield.tsx`.
+  The deck sets `data-theme="dark"` on itself, so its children use the dark tokens in both themes.
 - Risk tiers are never colour alone: `lib/glyph.ts` gives each a sign shape (Low circle, Moderate/High/Severe
   diamond, No Travel octagon with a bar). Use `TierBadge` / `TierGlyph` in React and `tierGlyphSvg` in popups.
 - Accent or tier colour used as *text* goes through `--accent-text` / `--tier-N-text` (WCAG AA 4.5:1). The base
   colours are for fills, lines and the map. Keyboard focus uses the global `:focus-visible` ring.
   Inline separators use `<Sep />` (`.sep` in HTML strings), not a `·` character.
 - Every badge or alert must derive from API data. No hard-coded status strings.
-- Layout (`App.tsx`) is a ruled grid, not cards floating on the map: column 1 (280 px) holds words, column 2
-  pictures. Row 1 = sidebar | map; row 2 = the trip log (`components/logbook`), whose route labels sit under the
-  sidebar and whose hour axis starts where the map does. Keep that alignment. The only boxes on the map are
-  the map key (a one-line strip, bottom-left) and the icon toolbar. Must work at 1366×640. Map area comes first:
-  keep the navbar at 44 px and log rows at 34 px, and don't add decoration (textures, shimmer, plates on headings).
-  Sidebar sections are separated by hairlines, not boxes.
-- The trip log draws each route on five tier lanes (No Travel on top) with a step line, so tier reads from
-  position as well as colour. Hour ownership is half-way between checkpoints, as in `checkpointAt`.
+- Layout (`App.tsx`) is three full-width bands: trip bar (52 px, every field always editable), map, deck. Map area
+  comes first: no permanent sidebar. Route details are a drawer that narrows the map (`layoutKey` refits it) and the
+  checkpoints table covers the map. The only boxes on the map are the map key and the icon toolbar. Must work at
+  1366×640; below 1100 px the trip fields wrap to a second line.
+- In the deck (`components/deck/Roads.tsx`) a route's width repeats its tier, so a bad stretch reads without colour.
+  Hour ownership is half-way between checkpoints, as in `checkpointAt`.
+- `layers.ts#tintBasemap` recolours the CARTO basemap; run it after every style load.

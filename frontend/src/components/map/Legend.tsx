@@ -12,7 +12,7 @@ export default function Legend({ metric, rules, theme }: { metric: Metric; rules
     return (
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5" aria-label="Risk tier legend">
         {TIER_LABELS.map((label, tier) => (
-          <span key={label} className="inline-flex items-center gap-1 whitespace-nowrap text-[10.5px] font-semibold text-ink-2">
+          <span key={label} className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-ink-2">
             <TierGlyph tier={tier as 0 | 1 | 2 | 3 | 4} size={9} />
             {label}
           </span>
@@ -26,7 +26,7 @@ export default function Legend({ metric, rules, theme }: { metric: Metric; rules
   const unit = METRICS.find((m) => m.id === metric)!.unit;
   return (
     <div className="w-[320px]" aria-label={`${metric} legend in ${unit}`}>
-      <div className="h-2 rounded-[2px]" style={{ background: `linear-gradient(90deg, ${stops})` }} />
+      <div className="h-2 " style={{ background: `linear-gradient(90deg, ${stops})` }} />
       <div className="num relative mt-0.5 h-3 text-[10px] leading-3 text-ink-2">
         {ticks.map((t, i) => (
           <span

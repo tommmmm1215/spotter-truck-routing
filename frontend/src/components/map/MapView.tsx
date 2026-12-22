@@ -4,7 +4,7 @@ import { timeline } from '../../hooks/usePlayback';
 import { PALETTE, routeColor, tierColor } from '../../lib/palette';
 import { checkpointAt, heatWeight } from '../../lib/risk';
 import type { Analysis, Metric, Theme } from '../../types';
-import { LYR, SRC, applyThemePaint, carryOverAppLayers, ensureIcon, heatColor, heatRadius, installLayers } from './layers';
+import { LYR, SRC, applyThemePaint, carryOverAppLayers, ensureIcon, heatColor, heatRadius, installLayers, tintBasemap } from './layers';
 import MapControls from './MapControls';
 import { checkpointPopup, routePopup, truckCard } from './popup';
 
@@ -37,12 +37,14 @@ interface Props {
   highlight: CheckpointRef | null;
   focus: (CheckpointRef & { nonce: number }) | null;
   insets: Insets;
+  /** Changes when the map's box is resized on purpose, so the routes are fitted again. */
+  layoutKey: boolean;
 }
 
 /** Distance of the icon toolbar from the map's top-right corner. */
 const CONTROLS_EDGE = 12;
 /** Room the truck card needs beside its marker (toolbar included) and above it. */
-const TRUCK_CARD_ROOM = { right: 400, top: 64 };
+const TRUCK_CARD_ROOM = { right: 340, top: 64 };
 
 const US_BOUNDS: LngLatBoundsLike = [
   [-124.8, 24.4],
@@ -123,6 +125,7 @@ export default function MapView(props: Props) {
 
     const initialTheme = theme;
     map.on('load', () => {
+      tintBasemap(map, appliedTheme.current);
       installLayers(map, appliedTheme.current);
       loaded.current = true;
       syncAll();
@@ -391,6 +394,10 @@ export default function MapView(props: Props) {
     updateForHour();
   }, [metric, layers.heatmap]);
 
+  useEffect(() => {
+    if (analysis) fitAll();
+  }, [props.layoutKey]);
+
   useEffect(syncFocus, [highlight]);
 
   useEffect(() => {
@@ -409,6 +416,7 @@ export default function MapView(props: Props) {
     // A diffed setStyle never fires style.load, which would skip the repaint below.
     map.setStyle(PALETTE[next].basemap, { diff: false, transformStyle: carryOverAppLayers });
     map.once('style.load', () => {
+      tintBasemap(map, next);
       ensureIcon(map, next);
       installLayers(map, next); // no-op for carried layers, safety net otherwise
       applyThemePaint(map, next, latest.current.metric);

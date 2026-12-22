@@ -47,7 +47,7 @@ export default function Shield({ code, height = 20 }: { code: string; height?: n
             <rect x="0" y="0" width={w} height="8.4" fill="#C8102E" />
           </g>
           <path d={interstatePath(w)} fill="none" stroke="#fff" strokeWidth="1.1" />
-          <text x={w / 2} y="18.6" textAnchor="middle" fontSize={fontSize} fontWeight="800" fill="#fff" fontFamily="Overpass, sans-serif">
+          <text x={w / 2} y="18.6" textAnchor="middle" fontSize={fontSize} fontWeight="800" fill="#fff" fontFamily="Archivo, sans-serif">
             {road.num}
           </text>
         </>
@@ -55,7 +55,7 @@ export default function Shield({ code, height = 20 }: { code: string; height?: n
       {road.kind === 'us' && (
         <>
           <path d={usPath(w)} fill="#fff" stroke={INK} strokeWidth="1.8" />
-          <text x={w / 2} y="16.6" textAnchor="middle" fontSize={fontSize} fontWeight="800" fill={INK} fontFamily="Overpass, sans-serif">
+          <text x={w / 2} y="16.6" textAnchor="middle" fontSize={fontSize} fontWeight="800" fill={INK} fontFamily="Archivo, sans-serif">
             {road.num}
           </text>
         </>
@@ -63,7 +63,7 @@ export default function Shield({ code, height = 20 }: { code: string; height?: n
       {road.kind === 'state' && (
         <>
           <ellipse cx={w / 2} cy="13" rx={w / 2 - 1.4} ry="10.6" fill="#fff" stroke={INK} strokeWidth="1.8" />
-          <text x={w / 2} y="16.8" textAnchor="middle" fontSize={fontSize} fontWeight="800" fill={INK} fontFamily="Overpass, sans-serif">
+          <text x={w / 2} y="16.8" textAnchor="middle" fontSize={fontSize} fontWeight="800" fill={INK} fontFamily="Archivo, sans-serif">
             {road.num}
           </text>
         </>

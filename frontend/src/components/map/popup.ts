@@ -7,7 +7,7 @@ import type { Checkpoint, RouteResult, Tier } from '../../types';
 /** Tier label in its text colour after its sign-shape glyph (CSS variables, so popups follow theme changes). */
 function pill(tier: Tier | null) {
   const key = tier == null ? 'na' : tier;
-  return `<span style="display:inline-flex;align-items:center;gap:5px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;font-size:11px;color:var(--tier-${key}-text)">
+  return `<span style="display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:12px;color:var(--tier-${key}-text)">
     ${tierGlyphSvg(tier, 10)}${tierLabel(tier)}</span>`;
 }
 
@@ -16,8 +16,8 @@ const row = (label: string, value: string) =>
     <span style="color:var(--text-2)">${label}</span><span style="font-variant-numeric:tabular-nums;font-weight:600;text-align:right">${value}</span></div>`;
 
 /**
- * The variable message sign that rides with the truck: what it meets at the forecast hour
- * (its nearest checkpoint at that ETA). Amber on black in both themes, so readings above Low
+ * The card that rides with the truck: what it meets at the forecast hour (its nearest
+ * checkpoint at that ETA). White on asphalt in both themes, so readings above Low
  * use the bright (night) tier colours.
  */
 export function truckCard(cp: Checkpoint): string {
@@ -26,7 +26,7 @@ export function truckCard(cp: Checkpoint): string {
   const bright = (tier: Tier) => PALETTE.dark.tier[tier];
   const reading = (label: string, value: string, tier: Tier | undefined) => {
     const hot = tier != null && tier > 0;
-    return `<span style="white-space:nowrap${hot ? `;color:${bright(tier)}` : ''}"><span style="opacity:0.62">${label}</span> ${value}</span>`;
+    return `<span style="white-space:nowrap${hot ? `;color:${bright(tier)}` : ''}"><span style="opacity:0.7">${label}</span> ${value}</span>`;
   };
   const tier = r ? r.final_risk_tier : null;
   return `<div style="display:flex;align-items:center;gap:7px;margin-bottom:2px">
@@ -51,7 +51,7 @@ export function routePopup(route: RouteResult): string {
   return `<div style="min-width:230px;font-size:12px;line-height:1.4">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
       <span style="font-weight:800;font-size:13px;color:var(--route-${route.rank})">Route #${route.rank}</span>
-      ${route.recommended ? '<span style="background:var(--accent);color:var(--accent-ink);font-weight:900;font-size:9.5px;letter-spacing:0.06em;text-transform:uppercase;padding:2px 5px 1px;border-radius:3px">Recommended</span>' : ''}
+      ${route.recommended ? '<span style="background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:11px;padding:1px 6px;border-radius:3px">Recommended</span>' : ''}
     </div>
     <div style="font-weight:600;margin-bottom:6px">${escapeHtml(route.name)}</div>
     ${row('Distance', fmtMiles(route.distance_miles))}
@@ -71,14 +71,14 @@ export function checkpointPopup(cp: Checkpoint, route: RouteResult): string {
   const status =
     cp.weather_status === 'ok'
       ? ''
-      : `<div style="margin-top:6px;padding:4px 8px;border-radius:8px;background:var(--input);color:var(--text-2);font-size:11px">
+      : `<div style="margin-top:6px;padding:4px 8px;border-radius:3px;background:var(--input);color:var(--text-2);font-size:11px">
           Forecast ${cp.weather_status === 'interpolated' ? 'gap filled from neighbouring hours' : 'unavailable for this ETA'}</div>`;
   const tiers = r
     ? `<div style="display:flex;align-items:center;gap:6px;margin:8px 0 6px">${pill(r.base_risk_tier)}
          <span style="color:var(--text-3)">→</span>${pill(r.final_risk_tier)}</div>`
     : `<div style="margin:8px 0 6px;color:var(--text-2);font-weight:600">Risk not assessed</div>`;
   const loadRule = r?.load_rule_triggered
-    ? `<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:11px;line-height:1.35">
+    ? `<div style="margin-top:6px;padding:6px 8px;border-radius:3px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:11px;line-height:1.35">
          <b>Load rule:</b> ${escapeHtml(r.load_rule_triggered)}</div>`
     : '';
 

@@ -80,6 +80,18 @@ function firstSymbolLayer(map: MapLibreMap): string | undefined {
   return map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
 }
 
+/** Tint the stock basemap: solid water and visible state lines, so it reads as a road atlas. */
+export function tintBasemap(map: MapLibreMap, theme: Theme) {
+  const p = PALETTE[theme];
+  for (const layer of map.getStyle().layers) {
+    if (layer.id.startsWith(PREFIX)) continue;
+    if (layer.type === 'background') map.setPaintProperty(layer.id, 'background-color', p.land);
+    else if (layer.type === 'fill' && /^water/.test(layer.id)) map.setPaintProperty(layer.id, 'fill-color', p.water);
+    else if (layer.type === 'fill' && /^(landcover|landuse|park)/.test(layer.id)) map.setPaintProperty(layer.id, 'fill-opacity', 0);
+    else if (layer.type === 'line' && /^boundary/.test(layer.id)) map.setPaintProperty(layer.id, 'line-color', p.border);
+  }
+}
+
 /** Add app sources and layers once (idempotent). */
 export function installLayers(map: MapLibreMap, theme: Theme) {
   for (const id of Object.values(SRC)) {
