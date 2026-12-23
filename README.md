@@ -7,7 +7,7 @@ then travel time. A 0–48 h heatmap animates the weather along the whole corrid
 
 - **Live app:** https://spotter-weather-routing-soc1.onrender.com (Render free plan: the first visit after
   ~15 min idle wakes the service and takes about a minute)
-- **Walkthrough (Loom):** https://www.loom.com/share/3b01bbc7f56f4abda0a5b9da17a9275d
+- **Walkthrough (Loom):** https://www.loom.com/share/54983a954f984fbd886cba13ba03769a
 
 All data is live from keyless public APIs: [OSRM](https://project-osrm.org/) (routing),
 [Open-Meteo](https://open-meteo.com/) (hourly forecasts) and [Photon](https://photon.komoot.io/) (geocoding, with
